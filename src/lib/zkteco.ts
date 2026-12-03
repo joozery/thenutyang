@@ -1,0 +1,136 @@
+// รับข้อมูลเวลาสแกนจากเครื่อง ZKTeco (ADMS / Push protocol) แล้วสรุปลงตาราง Attendance
+import connectDB from './mongodb';
+import { AttendanceLog } from '@/models/AttendanceLog';
+import { Attendance } from '@/models/Attendance';
+import { Employee } from '@/models/Employee';
+import { Shift } from '@/models/Shift';
+import { TimeCorrection } from '@/models/TimeCorrection';
+import { calcLateMinutes, calcOTMinutes, minutesToBilledHours, timeToMinutes } from './attendance-calc';
+
+export interface Punch {
+  pin: string;
+  punchTime: string; // 'YYYY-MM-DD HH:mm:ss'
+  date: string;      // 'YYYY-MM-DD'
+  time: string;      // 'HH:mm'
+  status: string;
+  verify: string;
+}
+
+// เครื่องที่อนุญาต — ตั้ง ZK_DEVICE_SN="SN1,SN2" ใน env (ถ้าไม่ตั้งจะรับทุกเครื่อง)
+export function isAllowedDevice(sn: string | null): boolean {
+  if (!sn) return false;
+  const allow = (process.env.ZK_DEVICE_SN ?? '').split(',').map(s => s.trim()).filter(Boolean);
+  return allow.length === 0 || allow.includes(sn);
+}
+
+// ATTLOG แต่ละบรรทัด: PIN \t YYYY-MM-DD HH:mm:ss \t status \t verify \t workcode ...
+export function parseAttLog(body: string): Punch[] {
+  const out: Punch[] = [];
+  for (const raw of body.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const cols = line.split('\t');
+    const pin = (cols[0] ?? '').trim();
+    const m = (cols[1] ?? '').trim().match(/^(\d{4}-\d{2}-\d{2}) (\d{2}):(\d{2})(?::(\d{2}))?$/);
+    if (!pin || !m) continue;
+    out.push({
+      pin,
+      punchTime: `${m[1]} ${m[2]}:${m[3]}:${m[4] ?? '00'}`,
+      date: m[1],
+      time: `${m[2]}:${m[3]}`,
+      status: (cols[2] ?? '').trim(),
+      verify: (cols[3] ?? '').trim(),
+    });
+  }
+  return out;
+}
+
+type EmpLite = { _id: unknown; empId: string; name: string; shiftStart: string; shiftEnd: string };
+
+// จับคู่ PIN กับ empId — รองรับเลขนำหน้าศูนย์ เช่น '7' ↔ '007'
+function matchEmployee(pin: string, employees: EmpLite[]): EmpLite | undefined {
+  const exact = employees.find(e => e.empId.trim() === pin);
+  if (exact) return exact;
+  if (/^\d+$/.test(pin)) {
+    return employees.find(e => /^\d+$/.test(e.empId.trim()) && Number(e.empId) === Number(pin));
+  }
+  return undefined;
+}
+
+const NON_WORK = ['absent', 'leave', 'holiday'];
+
+export async function ingestPunches(deviceSn: string, punches: Punch[]): Promise<{ saved: number; unmatched: string[] }> {
+  await connectDB();
+  if (punches.length === 0) return { saved: 0, unmatched: [] };
+
+  const employees = await Employee.find({}, { empId: 1, name: 1, shiftStart: 1, shiftEnd: 1 }).lean() as unknown as EmpLite[];
+
+  const unmatched = new Set<string>();
+  const touched = new Map<string, { emp: EmpLite; date: string }>(); // key = empId|date
+  let saved = 0;
+
+  for (const p of punches) {
+    const emp = matchEmployee(p.pin, employees);
+    if (!emp) unmatched.add(p.pin);
+    const res = await AttendanceLog.updateOne(
+      { deviceSn, pin: p.pin, punchTime: p.punchTime },
+      { $setOnInsert: { ...p, deviceSn, employeeId: emp?._id ?? null, createdAt: new Date() } },
+      { upsert: true },
+    );
+    if (res.upsertedCount) saved++;
+    if (emp) touched.set(`${String(emp._id)}|${p.date}`, { emp, date: p.date });
+  }
+
+  for (const { emp, date } of touched.values()) {
+    await recomputeDay(emp, date);
+  }
+
+  return { saved, unmatched: [...unmatched] };
+}
+
+// สรุปเวลาเข้า (สแกนแรก) / ออก (สแกนสุดท้าย) ของพนักงาน 1 คน ใน 1 วัน
+async function recomputeDay(emp: EmpLite, date: string) {
+  const logs = await AttendanceLog.find({ employeeId: emp._id, date }).sort({ punchTime: 1 }).lean() as unknown as { time: string }[];
+  if (logs.length === 0) return;
+
+  const times = logs.map(l => l.time).sort((a, b) => timeToMinutes(a) - timeToMinutes(b));
+  const checkIn  = times[0];
+  const checkOut = times.length > 1 ? times[times.length - 1] : '';
+
+  const day = new Date(`${date}T00:00:00.000Z`);
+  const shift = await Shift.findOne({ employeeId: emp._id, date: day }).lean() as { _id: unknown; shiftStart: string; shiftEnd: string } | null;
+  const existing = await Attendance.findOne({ employeeId: emp._id, date: day });
+
+  // ถ้ามีการอนุมัติแก้เวลาไว้แล้ว ไม่เขียนทับเวลาที่แอดมินอนุมัติ
+  if (existing) {
+    const corrected = await TimeCorrection.exists({ attendanceId: existing._id, status: 'approved' });
+    if (corrected) return;
+  }
+
+  const shiftStart = (existing?.shiftStart as string) || shift?.shiftStart || emp.shiftStart || '';
+  const shiftEnd   = (existing?.shiftEnd as string)   || shift?.shiftEnd   || emp.shiftEnd   || '';
+
+  const lateMinutes = calcLateMinutes(shiftStart, checkIn);
+  const otMinutes   = checkOut ? calcOTMinutes(shiftEnd, checkOut) : 0;
+  const hoursWorked = checkOut ? Math.max(0, timeToMinutes(checkOut) - timeToMinutes(checkIn)) / 60 : 0;
+  const autoStatus  = minutesToBilledHours(lateMinutes) > 0 ? 'late' : 'present';
+
+  const keepStatus = existing && NON_WORK.includes(existing.status as string) && existing.status !== 'absent';
+
+  await Attendance.updateOne(
+    { employeeId: emp._id, date: day },
+    {
+      $set: {
+        checkIn, checkOut, shiftStart, shiftEnd,
+        lateMinutes, otMinutes, hoursWorked,
+        ...(keepStatus ? {} : { status: autoStatus }),
+      },
+      $setOnInsert: {
+        employeeName: emp.name,
+        shiftId: shift?._id ?? null,
+        createdAt: new Date(),
+      },
+    },
+    { upsert: true },
+  );
+}
