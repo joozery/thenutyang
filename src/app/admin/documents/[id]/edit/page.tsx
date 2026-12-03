@@ -41,6 +41,7 @@ export default async function EditDocumentPage({
     docType:         doc.type,
     customerName:    doc.customerName,
     customerPhone:   doc.customerPhone,
+    customerEmail:   doc.customerEmail,
     customerCar:     doc.customerCar,
     bookingRef:      doc.bookingRef,
     customerAddress: doc.customerAddress,

@@ -65,6 +65,7 @@ export type DocPrefill = {
   docType: DocType;
   customerName:    string;
   customerPhone:   string;
+  customerEmail?:  string;
   customerCar:     string;
   bookingRef:      string;
   customerAddress: string;
@@ -103,7 +104,12 @@ function displayDate(iso: string) {
   return new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-const inputCls = "w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-500/10 transition-colors placeholder:text-slate-300 disabled:bg-slate-50 disabled:text-slate-400";
+const inputCls = "w-full px-3 py-2.5 rounded-xl border text-sm text-slate-800 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-500/10 transition-colors placeholder:text-slate-300 disabled:text-slate-400";
+
+function fieldCls(value: unknown, extra = '') {
+  const filled = value !== null && value !== undefined && String(value).trim() !== '';
+  return `${inputCls} ${filled ? 'bg-green-50 border-green-200' : 'bg-white border-slate-200'} ${extra}`;
+}
 
 function Section({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -171,7 +177,7 @@ export function NewDocumentClient({
   const prefillBranch = parseTaxBranch(prefill?.customerBranch);
   const [branchType, setBranchType] = useState<TaxBranchType>(prefillBranch.type);
   const [branchCode, setBranchCode] = useState(prefillBranch.code);
-  const [customerEmail,   setCustomerEmail]   = useState('');
+  const [customerEmail,   setCustomerEmail]   = useState(prefill?.customerEmail ?? '');
   const [customerLineId,  setCustomerLineId]  = useState('');
   const [customerSelected, setCustomerSelected] = useState(false);
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
@@ -256,6 +262,7 @@ export function NewDocumentClient({
   function selectCustomer(c: UnifiedCustomerRow) {
     setCustomerName(c.name);
     setCustomerPhone(c.phone);
+    setCustomerEmail(c.email);
     setCustomerAddress(c.address);
     setCustomerTaxId(c.taxId);
     applyBranch(c.branch);
@@ -286,6 +293,7 @@ export function NewDocumentClient({
     setSaveVehicleMsg(null);
     setCustomerName('');
     setCustomerPhone('');
+    setCustomerEmail('');
     setCustomerAddress('');
     setCustomerTaxId('');
     setBranchType('none');
@@ -300,11 +308,12 @@ export function NewDocumentClient({
     setChassisNo('');
   }
 
-  function handleNewCustomerSaved(c?: { id: string; name: string; phone: string; address: string; taxId: string; branch: string; carInfo: string; vehicles: VehicleEntry[] }) {
+  function handleNewCustomerSaved(c?: { id: string; name: string; phone: string; email: string; address: string; taxId: string; branch: string; carInfo: string; vehicles: VehicleEntry[] }) {
     setAddCustomerOpen(false);
     if (!c) return;
     setCustomerName(c.name);
     setCustomerPhone(c.phone);
+    setCustomerEmail(c.email);
     setCustomerAddress(c.address);
     setCustomerTaxId(c.taxId);
     applyBranch(c.branch);
@@ -636,11 +645,11 @@ export function NewDocumentClient({
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label>เลขที่เอกสาร</Label>
-                <input value={isEditMode ? editTarget.docNumber : 'ออกอัตโนมัติ'} disabled className={inputCls} />
+                <input value={isEditMode ? editTarget.docNumber : 'ออกอัตโนมัติ'} disabled className={fieldCls(isEditMode ? editTarget.docNumber : 'ออกอัตโนมัติ')} />
               </div>
               <div>
                 <Label>วันที่ออกเอกสาร</Label>
-                <DatePicker value={issuedDate} onChange={e => setIssuedDate(e.target.value)} className={inputCls} />
+                <DatePicker value={issuedDate} onChange={e => setIssuedDate(e.target.value)} className={fieldCls(issuedDate)} />
               </div>
             </div>
             {(docType === 'quote' || docType === 'billing_note' || docType === 'booking_note') && (
@@ -650,7 +659,7 @@ export function NewDocumentClient({
                     : docType === 'booking_note' ? 'วันนัดรับรถ / คาดว่าสินค้าจะถึง'
                     : 'วันหมดอายุ (ใบเสนอราคา)'}
                 </Label>
-                <DatePicker value={dueDate} onChange={e => setDueDate(e.target.value)} className={inputCls} />
+                <DatePicker value={dueDate} onChange={e => setDueDate(e.target.value)} className={fieldCls(dueDate)} />
               </div>
             )}
             {docType === 'booking_note' && (
@@ -664,7 +673,7 @@ export function NewDocumentClient({
                     value={depositAmount || ''}
                     onChange={e => setDepositAmount(Number(e.target.value))}
                     placeholder="0 = ยังไม่ได้รับมัดจำ"
-                    className={inputCls + ' pl-8'}
+                    className={fieldCls(depositAmount, 'pl-8')}
                   />
                 </div>
                 {depositAmount > 0 && (
@@ -677,7 +686,7 @@ export function NewDocumentClient({
             <div>
               <Label>วิธีชำระเงิน</Label>
               <div className="relative">
-                <select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value as PaymentMethod)} className={inputCls + ' appearance-none pr-9'}>
+                <select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value as PaymentMethod)} className={fieldCls(paymentMethod, 'appearance-none pr-9')}>
                   {PAYMENT_METHODS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
                 </select>
                 <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
@@ -690,7 +699,7 @@ export function NewDocumentClient({
                 <select
                   value={technicianName}
                   onChange={e => setTechnicianName(e.target.value)}
-                  className={inputCls + ' appearance-none pl-8 pr-9'}
+                  className={fieldCls(technicianName, 'appearance-none pl-8 pr-9')}
                 >
                   <option value="">— ไม่ระบุ —</option>
                   {Object.entries(
@@ -713,7 +722,7 @@ export function NewDocumentClient({
             </div>
             <div>
               <Label>หมายเหตุ</Label>
-              <textarea value={note} onChange={e => setNote(e.target.value)} rows={2} placeholder="หมายเหตุเพิ่มเติม..." className={inputCls + ' resize-none'} />
+              <textarea value={note} onChange={e => setNote(e.target.value)} rows={2} placeholder="หมายเหตุเพิ่มเติม..." className={fieldCls(note, 'resize-none')} />
             </div>
             <label className="flex items-start gap-2.5 px-3 py-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
               <input
@@ -755,7 +764,7 @@ export function NewDocumentClient({
                           setSelectedVehicleIdx(idx);
                           applyVehicle(customerVehicles[idx]);
                         }}
-                        className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm text-slate-700 focus:outline-none focus:border-green-400 bg-white"
+                        className={fieldCls(selectedVehicleIdx, 'flex-1')}
                       >
                         {customerVehicles.map((v, i) => (
                           <option key={i} value={i}>
@@ -774,7 +783,7 @@ export function NewDocumentClient({
                       value={customerName}
                       onChange={e => setCustomerName(e.target.value)}
                       placeholder="พิมพ์ชื่อลูกค้า หรือกดค้นหา"
-                      className={inputCls + ' pl-8'}
+                      className={fieldCls(customerName, 'pl-8')}
                     />
                   </div>
                   <button
@@ -803,7 +812,7 @@ export function NewDocumentClient({
                     value={customerPhone}
                     onChange={e => setCustomerPhone(e.target.value)}
                     placeholder="08X-XXX-XXXX"
-                    className={inputCls + ' pl-8'}
+                    className={fieldCls(customerPhone, 'pl-8')}
                   />
                 </div>
               </div>
@@ -815,7 +824,7 @@ export function NewDocumentClient({
                     value={customerLineId}
                     onChange={e => setCustomerLineId(e.target.value)}
                     placeholder="@lineid"
-                    className={inputCls + ' pl-10'}
+                    className={fieldCls(customerLineId, 'pl-10')}
                   />
                 </div>
               </div>
@@ -828,7 +837,7 @@ export function NewDocumentClient({
                     value={customerEmail}
                     onChange={e => setCustomerEmail(e.target.value)}
                     placeholder="email@example.com"
-                    className={inputCls + ' pl-8'}
+                    className={fieldCls(customerEmail, 'pl-8')}
                   />
                 </div>
               </div>
@@ -844,7 +853,7 @@ export function NewDocumentClient({
                     onBlur={() => setTimeout(() => setBrandDropOpen(false), 150)}
                     placeholder="Toyota"
                     autoComplete="off"
-                    className={inputCls + ' pr-8'}
+                    className={fieldCls(brandSearch || carBrand, 'pr-8')}
                   />
                   <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 </div>
@@ -896,7 +905,7 @@ export function NewDocumentClient({
                     onBlur={() => setTimeout(() => setModelDropOpen(false), 150)}
                     placeholder="Camry"
                     autoComplete="off"
-                    className={inputCls + ' pr-8'}
+                    className={fieldCls(modelSearch || carModel, 'pr-8')}
                   />
                   <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 </div>
@@ -944,7 +953,7 @@ export function NewDocumentClient({
                   value={carColor}
                   onChange={e => setCarColor(e.target.value)}
                   placeholder="ขาว"
-                  className={inputCls}
+                  className={fieldCls(carColor)}
                 />
               </div>
             </div>
@@ -957,7 +966,7 @@ export function NewDocumentClient({
                     value={licensePlate}
                     onChange={e => setLicensePlate(e.target.value)}
                     placeholder="กก-1234 กรุงเทพฯ"
-                    className={inputCls + ' pl-8'}
+                    className={fieldCls(licensePlate, 'pl-8')}
                   />
                 </div>
               </div>
@@ -969,7 +978,7 @@ export function NewDocumentClient({
                     value={mileage}
                     onChange={e => setMileage(e.target.value.replace(/[^\d,]/g, ''))}
                     placeholder="45,000"
-                    className={inputCls + ' pl-8'}
+                    className={fieldCls(mileage, 'pl-8')}
                   />
                 </div>
               </div>
@@ -982,7 +991,7 @@ export function NewDocumentClient({
                   value={chassisNo}
                   onChange={e => setChassisNo(e.target.value)}
                   placeholder="เช่น JTMHX3JH50D000001"
-                  className={inputCls + ' pl-8'}
+                  className={fieldCls(chassisNo, 'pl-8')}
                 />
               </div>
             </div>
@@ -1015,7 +1024,7 @@ export function NewDocumentClient({
                   onChange={e => setCustomerAddress(e.target.value)}
                   rows={2}
                   placeholder="ที่อยู่ลูกค้า"
-                  className={inputCls + ' pl-8 resize-none'}
+                  className={fieldCls(customerAddress, 'pl-8 resize-none')}
                 />
               </div>
             </div>
@@ -1028,7 +1037,7 @@ export function NewDocumentClient({
                     value={customerTaxId}
                     onChange={e => setCustomerTaxId(e.target.value)}
                     placeholder="สำหรับลูกค้านิติบุคคล"
-                    className={inputCls + ' pl-8'}
+                    className={fieldCls(customerTaxId, 'pl-8')}
                   />
                 </div>
               </div>
@@ -1039,7 +1048,7 @@ export function NewDocumentClient({
                     <select
                       value={branchType}
                       onChange={e => setBranchType(e.target.value as TaxBranchType)}
-                      className={inputCls + ' appearance-none pr-8 bg-white'}
+                      className={fieldCls(branchType === 'none' ? '' : branchType, 'appearance-none pr-8')}
                     >
                       <option value="none">— ไม่ระบุ —</option>
                       <option value="head">สำนักงานใหญ่</option>
@@ -1052,7 +1061,7 @@ export function NewDocumentClient({
                       value={branchCode}
                       onChange={e => setBranchCode(e.target.value)}
                       placeholder="00001"
-                      className={inputCls + ' w-24 shrink-0'}
+                      className={fieldCls(branchCode, 'w-24 shrink-0')}
                     />
                   )}
                 </div>
@@ -1107,7 +1116,7 @@ export function NewDocumentClient({
                           value={line.description}
                           onChange={e => updateLine(line.key, 'description', e.target.value)}
                           placeholder="พิมพ์ชื่อรายการ หรือกดค้นหา (ยาง/สินค้า หรือ บริการ)"
-                          className="flex-1 px-2.5 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-green-400 placeholder:text-slate-300"
+                          className={fieldCls(line.description, 'flex-1 px-2.5 py-2 rounded-lg text-xs placeholder:text-slate-300')}
                         />
                         <button
                           type="button" onClick={() => setProductPickerLineKey(line.key)}
@@ -1131,14 +1140,14 @@ export function NewDocumentClient({
                       <input
                         type="number" min={1} value={line.qty}
                         onChange={e => updateLine(line.key, 'qty', Math.max(1, Number(e.target.value)))}
-                        className="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-green-400 text-center"
+                        className={fieldCls(line.qty, 'w-full px-2.5 py-2 rounded-lg text-xs text-center')}
                       />
                     </td>
                     <td className="px-3 py-2.5">
                       <input
                         type="number" min={0} value={line.unitPrice || ''} placeholder="0"
                         onChange={e => updateLine(line.key, 'unitPrice', Number(e.target.value))}
-                        className="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-green-400 text-right placeholder:text-slate-300"
+                        className={fieldCls(line.unitPrice, 'w-full px-2.5 py-2 rounded-lg text-xs text-right placeholder:text-slate-300')}
                       />
                     </td>
                     <td className="px-3 py-2.5">
@@ -1157,7 +1166,7 @@ export function NewDocumentClient({
                               : Math.max(0, raw);
                             updateLine(line.key, 'discount', val);
                           }}
-                          className="w-full px-2 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-green-400 text-right placeholder:text-slate-300"
+                          className={fieldCls(line.discount, 'w-full px-2 py-2 rounded-lg text-xs text-right placeholder:text-slate-300')}
                         />
                         <button
                           type="button"
@@ -1218,7 +1227,7 @@ export function NewDocumentClient({
                   value={globalDiscount || ''}
                   onChange={e => setGlobalDiscount(Math.max(0, Number(e.target.value)))}
                   placeholder="0"
-                  className="w-28 px-2 py-1 text-right rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-green-400 tabular-nums"
+                  className={fieldCls(globalDiscount, 'w-28 px-2 py-1 text-right text-sm tabular-nums')}
                 />
               </div>
             </div>
@@ -1292,7 +1301,7 @@ export function NewDocumentClient({
                         max={100}
                         value={withholdingTaxRate}
                         onChange={e => setWithholdingTaxRate(e.target.value === '' ? '' : Number(e.target.value))}
-                        className="w-16 px-2 py-1 text-center rounded border border-slate-200 text-sm focus:outline-none focus:border-green-400"
+                        className={fieldCls(withholdingTaxRate, 'w-16 px-2 py-1 text-center rounded text-sm')}
                       />
                       <span className="text-slate-400 text-xs">%</span>
                     </div>
@@ -1429,13 +1438,13 @@ export function NewDocumentClient({
                   value={newServiceName}
                   onChange={(e) => setNewServiceName(e.target.value)}
                   placeholder="ไม่เจอที่ต้องการ? พิมพ์ชื่อบริการใหม่..."
-                  className="flex-1 px-2.5 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-green-400"
+                  className={fieldCls(newServiceName, 'flex-1 px-2.5 py-2 rounded-lg text-xs')}
                 />
                 <input
                   type="number" min={0} value={newServicePrice}
                   onChange={(e) => setNewServicePrice(e.target.value)}
                   placeholder="ราคา"
-                  className="w-20 px-2.5 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-green-400 text-right"
+                  className={fieldCls(newServicePrice, 'w-20 px-2.5 py-2 rounded-lg text-xs text-right')}
                 />
                 <button
                   type="button"

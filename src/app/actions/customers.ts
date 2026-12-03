@@ -14,7 +14,7 @@ export type VehicleEntry = {
   chassisNo:    string;
 };
 
-type SavedCustomer = { id: string; name: string; phone: string; address: string; taxId: string; branch: string; carInfo: string; vehicles: VehicleEntry[] };
+type SavedCustomer = { id: string; name: string; phone: string; email: string; address: string; taxId: string; branch: string; carInfo: string; vehicles: VehicleEntry[] };
 export type ExistingCustomerMatch = { id: string; name: string; phone: string; vehicleCount: number };
 type ExistingCustomerMode = 'keep-profile' | 'replace-profile';
 type ActionResult = {
@@ -203,6 +203,7 @@ export async function createCustomer(
                id: existingId,
                name: finalName,
                phone: input.phone,
+               email: existingCustomerMode === 'replace-profile' ? input.email : existing.email || input.email,
                address: existingCustomerMode === 'replace-profile' ? input.address : existing.address || input.address,
                taxId: existingCustomerMode === 'replace-profile' ? input.taxId : existing.taxId || input.taxId,
                branch: existingCustomerMode === 'replace-profile' ? input.branch : existing.branch || input.branch,
@@ -225,7 +226,7 @@ export async function createCustomer(
       : `${input.firstName} ${input.lastName}`.trim();
     return {
       ok: true,
-      customer: { id: String(doc._id), name, phone: input.phone, address: input.address, taxId: input.taxId, branch: input.branch, carInfo: input.carInfo, vehicles: input.vehicles },
+      customer: { id: String(doc._id), name, phone: input.phone, email: input.email, address: input.address, taxId: input.taxId, branch: input.branch, carInfo: input.carInfo, vehicles: input.vehicles },
     };
   } catch (err) {
     console.error('[createCustomer]', err);

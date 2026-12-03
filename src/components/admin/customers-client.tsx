@@ -60,7 +60,7 @@ export function CustomerModal({
 }: {
   initial: EditableCustomer | null;
   onClose: () => void;
-  onSaved: (customer?: { id: string; name: string; phone: string; address: string; taxId: string; branch: string; carInfo: string; vehicles: VehicleEntry[] }) => void;
+  onSaved: (customer?: { id: string; name: string; phone: string; email: string; address: string; taxId: string; branch: string; carInfo: string; vehicles: VehicleEntry[] }) => void;
   carBrands?: CarBrandRow[];
   carModels?: CarModelRow[];
 }) {
