@@ -56,7 +56,7 @@ export function AdminSidebar({ isOpen }: SidebarProps) {
       items: [
         { icon: <UserCircle size={20} />, label: "พนักงาน", href: "/admin/staff", active: pathname === "/admin/staff" },
         { icon: <CalendarRange size={20} />, label: "เวรงาน", href: "/admin/shifts", active: pathname.startsWith("/admin/shifts") },
-        { icon: <CalendarClock size={20} />, label: "ลงเวลา", href: "/admin/attendance", active: pathname === "/admin/attendance" },
+        { icon: <CalendarClock size={20} />, label: "ลงเวลา", href: "/admin/attendance", active: pathname.startsWith("/admin/attendance") },
         { icon: <CalendarOff size={20} />, label: "การลา", href: "/admin/leave", active: pathname === "/admin/leave" },
         { icon: <CalendarDays size={20} />, label: "เงินเดือน", href: "/admin/payroll", active: pathname === "/admin/payroll" },
       ]

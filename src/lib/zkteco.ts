@@ -216,3 +216,19 @@ export async function getZkDevices(): Promise<ZkDeviceRow[]> {
     userCount: (d.userCount as number) ?? 0,
   }));
 }
+
+// พนักงานที่เคยมีเวลาสแกนเข้าระบบแล้ว (ไว้แสดงว่าตั้งค่าในเครื่องถูกแล้ว)
+export async function getScannedEmployeeLastPunch(): Promise<Record<string, string>> {
+  await connectDB();
+  const rows = await AttendanceLog.aggregate([
+    { $match: { employeeId: { $ne: null } } },
+    { $group: { _id: '$employeeId', last: { $max: '$punchTime' } } },
+  ]) as { _id: unknown; last: string }[];
+  return Object.fromEntries(rows.map(r => [String(r._id), r.last]));
+}
+
+// User ID ที่ต้องตั้งในเครื่อง = ตัวเลขท้ายรหัสพนักงาน (EMP-012 → 12)
+export function deviceUserIdFor(empId: string): string {
+  const digits = empId.replace(/\D/g, '');
+  return digits ? String(Number(digits)) : empId;
+}

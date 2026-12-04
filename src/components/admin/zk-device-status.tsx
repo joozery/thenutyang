@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Fingerprint, AlertTriangle } from 'lucide-react';
 import type { ZkDeviceRow } from '@/lib/zkteco';
 
@@ -13,6 +14,7 @@ export function ZkDeviceStatus({ devices }: { devices: ZkDeviceRow[] }) {
       <div className="bg-white border border-slate-100 rounded-2xl p-4 mb-4 flex items-center gap-3">
         <Fingerprint size={20} className="text-slate-400 shrink-0" />
         <p className="text-sm text-slate-500">ยังไม่มีเครื่องสแกนนิ้วเชื่อมต่อเข้าระบบ</p>
+        <Link href="/admin/attendance/scanner" className="ml-auto text-sm font-semibold text-indigo-600 hover:underline">วิธีตั้งค่า →</Link>
       </div>
     );
   }
@@ -41,6 +43,7 @@ export function ZkDeviceStatus({ devices }: { devices: ZkDeviceRow[] }) {
               <span className="text-xs text-slate-400 md:ml-auto">
                 SN {d.sn}{d.userCount ? ` · ผู้ใช้ในเครื่อง ${d.userCount} คน` : ''}
               </span>
+              <Link href="/admin/attendance/scanner" className="text-sm font-semibold text-indigo-600 hover:underline">วิธีตั้งค่า / ใช้งาน →</Link>
             </div>
             {d.unmatchedPins.length > 0 && (
               <div className="mt-3 flex items-start gap-2 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
