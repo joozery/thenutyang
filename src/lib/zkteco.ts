@@ -62,6 +62,7 @@ function matchEmployee(pin: string, employees: EmpLite[]): EmpLite | undefined {
 }
 
 const NON_WORK = ['absent', 'leave', 'holiday'];
+const MIN_CHECKOUT_GAP_MIN = 60;
 
 // รับเฉพาะเวลาสแกนตั้งแต่วันที่เริ่มใช้งาน — กันข้อมูลเก่าในเครื่องไปแก้รายการลงเวลา/เงินเดือนย้อนหลัง
 // เปลี่ยนได้ด้วย env ZK_START_DATE=YYYY-MM-DD
@@ -105,7 +106,9 @@ async function recomputeDay(emp: EmpLite, date: string) {
 
   const times = logs.map(l => l.time).sort((a, b) => timeToMinutes(a) - timeToMinutes(b));
   const checkIn  = times[0];
-  const checkOut = times.length > 1 ? times[times.length - 1] : '';
+  // สแกนซ้ำห่างจากเวลาเข้าไม่ถึง 1 ชม. (เช่นเผลอสแกน 2 ครั้งตอนเช้า) ไม่นับเป็นเวลาออก
+  const lastTime = times[times.length - 1];
+  const checkOut = timeToMinutes(lastTime) - timeToMinutes(checkIn) >= MIN_CHECKOUT_GAP_MIN ? lastTime : '';
 
   const day = new Date(`${date}T00:00:00.000Z`);
   const shift = await Shift.findOne({ employeeId: emp._id, date: day }).lean() as { _id: unknown; shiftStart: string; shiftEnd: string } | null;
