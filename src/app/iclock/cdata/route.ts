@@ -1,6 +1,7 @@
 // ZKTeco ADMS (Push protocol) — เครื่องสแกนนิ้วส่งข้อมูลเข้ามาที่นี่
 // ตั้งค่าที่เครื่อง: COMM → Cloud Server Setting → Server Address = โดเมนเว็บ, HTTPS เปิด, Port 443
 import { revalidatePath } from 'next/cache';
+import { emitAttendanceEvent } from '@/lib/attendance-events';
 import { ingestPunches, isAllowedDevice, parseAttLog, recordDevicePunches, touchDevice } from '@/lib/zkteco';
 
 export const dynamic = 'force-dynamic';
@@ -52,6 +53,7 @@ export async function POST(request: Request) {
     if (saved > 0) {
       revalidatePath('/admin/attendance');
       revalidatePath('/admin/payroll');
+      emitAttendanceEvent({ type: 'punch', dates: [...new Set(punches.map(p => p.date))] });
     }
     return text(`OK: ${punches.length}`);
   } catch (err) {

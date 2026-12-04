@@ -170,6 +170,21 @@ export function AttendanceClient({ date, records, hasShifts, employees, deviceSt
 
   useEffect(() => { setLocalRecs(records); }, [records]);
 
+  // อัปเดตอัตโนมัติเมื่อเครื่องสแกนนิ้วส่งเวลาเข้ามา (SSE)
+  useEffect(() => {
+    const es = new EventSource('/api/admin/attendance/stream');
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    es.addEventListener('punch', (e) => {
+      try {
+        const { dates } = JSON.parse((e as MessageEvent).data) as { dates: string[] };
+        if (!dates.includes(date)) return;
+      } catch { /* ข้อมูลผิดรูปแบบ — รีเฟรชไปเลย */ }
+      clearTimeout(timer);
+      timer = setTimeout(() => router.refresh(), 300); // รวมหลายสแกนที่มาติดกันเป็นครั้งเดียว
+    });
+    return () => { clearTimeout(timer); es.close(); };
+  }, [date, router]);
+
   const empMap = new Map(employees.map(e => [e.id, e]));
   const navigate = (d: string) => router.push(`/admin/attendance?date=${d}`);
   const handleSaved = () => { setEditTarget(null); setQuickTarget(null); router.refresh(); };
