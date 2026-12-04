@@ -59,9 +59,15 @@ function matchEmployee(pin: string, employees: EmpLite[]): EmpLite | undefined {
 
 const NON_WORK = ['absent', 'leave', 'holiday'];
 
-export async function ingestPunches(deviceSn: string, punches: Punch[]): Promise<{ saved: number; unmatched: string[] }> {
+// รับเฉพาะเวลาสแกนตั้งแต่วันที่เริ่มใช้งาน — กันข้อมูลเก่าในเครื่องไปแก้รายการลงเวลา/เงินเดือนย้อนหลัง
+// เปลี่ยนได้ด้วย env ZK_START_DATE=YYYY-MM-DD
+const ZK_START_DATE = process.env.ZK_START_DATE || '2026-12-04';
+
+export async function ingestPunches(deviceSn: string, allPunches: Punch[]): Promise<{ saved: number; skipped: number; unmatched: string[] }> {
+  const punches = allPunches.filter(p => p.date >= ZK_START_DATE);
+  const skipped = allPunches.length - punches.length;
+  if (punches.length === 0) return { saved: 0, skipped, unmatched: [] };
   await connectDB();
-  if (punches.length === 0) return { saved: 0, unmatched: [] };
 
   const employees = await Employee.find({}, { empId: 1, name: 1, shiftStart: 1, shiftEnd: 1 }).lean() as unknown as EmpLite[];
 
@@ -85,7 +91,7 @@ export async function ingestPunches(deviceSn: string, punches: Punch[]): Promise
     await recomputeDay(emp, date);
   }
 
-  return { saved, unmatched: [...unmatched] };
+  return { saved, skipped, unmatched: [...unmatched] };
 }
 
 // สรุปเวลาเข้า (สแกนแรก) / ออก (สแกนสุดท้าย) ของพนักงาน 1 คน ใน 1 วัน

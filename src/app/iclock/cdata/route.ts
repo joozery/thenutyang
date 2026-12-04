@@ -41,8 +41,8 @@ export async function POST(request: Request) {
 
   try {
     const punches = parseAttLog(body);
-    const { saved, unmatched } = await ingestPunches(sn!, punches);
-    console.log(`[zkteco] ${sn} ATTLOG received=${punches.length} saved=${saved}` +
+    const { saved, skipped, unmatched } = await ingestPunches(sn!, punches);
+    console.log(`[zkteco] ${sn} ATTLOG received=${punches.length} saved=${saved} skippedOld=${skipped}` +
       (unmatched.length ? ` unmatchedPins=${unmatched.join(',')}` : ''));
     if (saved > 0) {
       revalidatePath('/admin/attendance');
