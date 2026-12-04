@@ -3,6 +3,8 @@ import { getShiftsByDate } from '@/lib/shifts';
 import { getAllEmployees } from '@/lib/employees';
 import { generateAttendanceFromShifts } from '@/lib/generate-attendance';
 import { AttendanceClient } from '@/components/admin/attendance-client';
+import { ZkDeviceStatus } from '@/components/admin/zk-device-status';
+import { getZkDevices } from '@/lib/zkteco';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'ลงเวลา | Admin' };
@@ -16,9 +18,10 @@ export default async function AttendancePage({
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
   const date  = sp?.date || today;
 
-  const [shifts, employees] = await Promise.all([
+  const [shifts, employees, devices] = await Promise.all([
     getShiftsByDate(date),
     getAllEmployees(),
+    getZkDevices(),
   ]);
 
   if (shifts.length > 0) {
@@ -33,6 +36,7 @@ export default async function AttendancePage({
       records={records}
       hasShifts={shifts.length > 0}
       employees={employees}
+      deviceStatus={<ZkDeviceStatus devices={devices} />}
     />
   );
 }

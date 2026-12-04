@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition, useEffect } from 'react';
+import { useState, useTransition, useEffect, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -155,7 +155,8 @@ function QuickStatusModal({ rec, onClose, onSaved }: {
   );
 }
 
-export function AttendanceClient({ date, records, hasShifts, employees }: {
+export function AttendanceClient({ date, records, hasShifts, employees, deviceStatus }: {
+  deviceStatus?: ReactNode;
   date: string;
   records: AttendanceRow[];
   hasShifts: boolean;
@@ -217,6 +218,8 @@ export function AttendanceClient({ date, records, hasShifts, employees }: {
             จัดการตารางเวร →
           </Link>
         </div>
+
+        {deviceStatus}
 
         {/* Date nav */}
         <div className="bg-white border border-slate-100 rounded-2xl p-4 mb-4">

@@ -5,6 +5,7 @@ import { Attendance } from '@/models/Attendance';
 import { Employee } from '@/models/Employee';
 import { Shift } from '@/models/Shift';
 import { TimeCorrection } from '@/models/TimeCorrection';
+import { ZkDevice } from '@/models/ZkDevice';
 import { calcLateMinutes, calcOTMinutes, minutesToBilledHours, timeToMinutes } from './attendance-calc';
 
 export interface Punch {
@@ -142,4 +143,73 @@ async function recomputeDay(emp: EmpLite, date: string) {
     },
     { upsert: true },
   );
+}
+
+// ── สถานะเครื่อง ────────────────────────────────────────────────────────────────
+// INFO จาก getrequest: firmware,users,fingerprints,attlogs,ip,...
+export async function touchDevice(sn: string, info?: string | null) {
+  try {
+    await connectDB();
+    const set: Record<string, unknown> = { lastSeen: new Date() };
+    if (info) {
+      const parts = info.split(',');
+      if (parts[0]) set.firmware = parts[0];
+      if (parts[1] && /^\d+$/.test(parts[1])) set.userCount = Number(parts[1]);
+      if (parts[4]) set.ip = parts[4];
+    }
+    await ZkDevice.updateOne({ sn }, { $set: set, $setOnInsert: { createdAt: new Date() } }, { upsert: true });
+  } catch (err) {
+    console.error('[zkteco] touchDevice failed', err);
+  }
+}
+
+export async function recordDevicePunches(sn: string, punches: Punch[], unmatched: string[]) {
+  const last = punches[punches.length - 1];
+  await connectDB();
+  await ZkDevice.updateOne(
+    { sn },
+    {
+      $set: {
+        lastSeen: new Date(),
+        unmatchedPins: unmatched,
+        ...(last ? { lastPunchAt: new Date(), lastPunchPin: last.pin, lastPunchTime: last.punchTime } : {}),
+      },
+      $setOnInsert: { createdAt: new Date() },
+    },
+    { upsert: true },
+  );
+}
+
+// เครื่องส่ง heartbeat ทุก ~30 วินาที — ถ้าเงียบเกิน 3 นาทีถือว่าออฟไลน์
+const ONLINE_MS = 3 * 60 * 1000;
+
+export interface ZkDeviceRow {
+  sn: string;
+  online: boolean;
+  lastSeen: string | null;
+  lastPunchAt: string | null;
+  lastPunchPin: string;
+  lastPunchTime: string;
+  unmatchedPins: string[];
+  firmware: string;
+  ip: string;
+  userCount: number;
+}
+
+export async function getZkDevices(): Promise<ZkDeviceRow[]> {
+  await connectDB();
+  const docs = await ZkDevice.find({}).sort({ sn: 1 }).lean() as unknown as Record<string, unknown>[];
+  const now = Date.now();
+  return docs.map(d => ({
+    sn: d.sn as string,
+    online: !!d.lastSeen && now - (d.lastSeen as Date).getTime() < ONLINE_MS,
+    lastSeen: d.lastSeen ? (d.lastSeen as Date).toISOString() : null,
+    lastPunchAt: d.lastPunchAt ? (d.lastPunchAt as Date).toISOString() : null,
+    lastPunchPin: (d.lastPunchPin as string) ?? '',
+    lastPunchTime: (d.lastPunchTime as string) ?? '',
+    unmatchedPins: (d.unmatchedPins as string[]) ?? [],
+    firmware: (d.firmware as string) ?? '',
+    ip: (d.ip as string) ?? '',
+    userCount: (d.userCount as number) ?? 0,
+  }));
 }

@@ -1,7 +1,7 @@
 // ZKTeco ADMS (Push protocol) — เครื่องสแกนนิ้วส่งข้อมูลเข้ามาที่นี่
 // ตั้งค่าที่เครื่อง: COMM → Cloud Server Setting → Server Address = โดเมนเว็บ, HTTPS เปิด, Port 443
 import { revalidatePath } from 'next/cache';
-import { ingestPunches, isAllowedDevice, parseAttLog } from '@/lib/zkteco';
+import { ingestPunches, isAllowedDevice, parseAttLog, recordDevicePunches, touchDevice } from '@/lib/zkteco';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +13,7 @@ export async function GET(request: Request) {
   const sn = new URL(request.url).searchParams.get('SN');
   if (!isAllowedDevice(sn)) return text('UNKNOWN DEVICE', 403);
   console.log('[zkteco] handshake', sn);
+  await touchDevice(sn!);
   return text([
     `GET OPTION FROM: ${sn}`,
     'ATTLOGStamp=None',
@@ -37,13 +38,17 @@ export async function POST(request: Request) {
 
   const table = params.get('table');
   const body = await request.text();
-  if (table !== 'ATTLOG') return text('OK');
+  if (table !== 'ATTLOG') {
+    await touchDevice(sn!);
+    return text('OK');
+  }
 
   try {
     const punches = parseAttLog(body);
     const { saved, skipped, unmatched } = await ingestPunches(sn!, punches);
     console.log(`[zkteco] ${sn} ATTLOG received=${punches.length} saved=${saved} skippedOld=${skipped}` +
       (unmatched.length ? ` unmatchedPins=${unmatched.join(',')}` : ''));
+    await recordDevicePunches(sn!, punches, unmatched);
     if (saved > 0) {
       revalidatePath('/admin/attendance');
       revalidatePath('/admin/payroll');
