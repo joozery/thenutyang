@@ -47,12 +47,15 @@ export function parseAttLog(body: string): Punch[] {
 
 type EmpLite = { _id: unknown; empId: string; name: string; shiftStart: string; shiftEnd: string };
 
-// จับคู่ PIN กับ empId — รองรับเลขนำหน้าศูนย์ เช่น '7' ↔ '007'
+// จับคู่ PIN กับ empId — ตรงตัว หรือเทียบเฉพาะตัวเลข เช่น User ID ในเครื่อง '7' ↔ 'EMP-007'
 function matchEmployee(pin: string, employees: EmpLite[]): EmpLite | undefined {
   const exact = employees.find(e => e.empId.trim() === pin);
   if (exact) return exact;
   if (/^\d+$/.test(pin)) {
-    return employees.find(e => /^\d+$/.test(e.empId.trim()) && Number(e.empId) === Number(pin));
+    return employees.find(e => {
+      const digits = e.empId.replace(/\D/g, '');
+      return digits !== '' && Number(digits) === Number(pin);
+    });
   }
   return undefined;
 }
