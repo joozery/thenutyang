@@ -126,11 +126,12 @@ export default async function ScannerGuidePage() {
       <Section n={3} title="ตั้งค่าตัวเครื่อง (ทำครั้งเดียว)">
         <p className="font-semibold text-slate-900">เมนู COMM → Ethernet / เน็ตเวิร์ค</p>
         <KV rows={[
-          ['IP Address', <Code key="ip">192.168.1.201</Code>],
-          ['Subnet Mask', <Code key="m">255.255.255.0</Code>],
-          ['Gateway', <Code key="g">192.168.1.1</Code>],
-          ['DNS', <><Code>8.8.8.8</Code> <span className="text-red-600 text-xs">(ห้ามใช้ 203.144.207.29 — ใช้ไม่ได้)</span></>],
+          ['DHCP', 'เปิด (ให้เราเตอร์ที่ร้านแจก IP ให้อัตโนมัติ)'],
+          ['DNS', <><Code key="d">8.8.8.8</Code> <span className="text-slate-500 text-xs">(ถ้าแก้ได้ — ห้ามใช้ 203.144.207.29)</span></>],
         ]} />
+        <p className="text-slate-500">
+          เสียบสายแลนเข้าเราเตอร์ก่อน แล้วดูว่าเครื่องได้ IP (ต้องไม่เป็น 0.0.0.0) — ถ้าเราเตอร์ไม่แจก IP ให้ปิด DHCP แล้วตั้ง IP เองให้อยู่วงเดียวกับเราเตอร์
+        </p>
         <p className="font-semibold text-slate-900 pt-2">เมนู COMM → Cloud Server Setting / ตั้งค่าเซิร์ฟเวอร์คลาวด์</p>
         <KV rows={[
           ['เปิดใช้ชื่อโดเมน', 'เปิด'],
@@ -145,7 +146,7 @@ export default async function ScannerGuidePage() {
 
       <Section n={4} title="แก้ปัญหา">
         <ul className="list-disc pl-5 space-y-1.5">
-          <li><b>สถานะขึ้น &quot;ขาดการเชื่อมต่อ&quot;</b> — เช็คสายแลน (ไฟหลังเครื่องต้องติด), IP ต้องไม่เป็น 0.0.0.0, DNS เป็น 8.8.8.8 แล้วรีสตาร์ทเครื่อง</li>
+          <li><b>สถานะขึ้น &quot;ขาดการเชื่อมต่อ&quot;</b> — เช็คสายแลน (ไฟหลังเครื่องต้องติด), DHCP เปิดอยู่และได้ IP (ไม่เป็น 0.0.0.0), DNS เป็น 8.8.8.8 แล้วรีสตาร์ทเครื่อง</li>
           <li><b>ขึ้นคำเตือน &quot;รหัสในเครื่องที่ไม่ตรงกับพนักงาน&quot;</b> — User ID ในเครื่องไม่ตรงกับตารางด้านบน ให้แก้ที่เครื่อง User Mgt → เลือกคน → Edit</li>
           <li><b>สแกนแล้วเวลาไม่ขึ้น</b> — รอประมาณ 30 วินาทีแล้วรีเฟรช ถ้ายังไม่ขึ้นดูว่าสถานะเครื่องเป็น &quot;เชื่อมต่ออยู่&quot; หรือไม่</li>
           <li><b>เวลาสาย/OT ผิด</b> — เช็คเวลาบนตัวเครื่อง และเวลาเข้า-ออกงานในเวรงาน/ข้อมูลพนักงาน</li>
