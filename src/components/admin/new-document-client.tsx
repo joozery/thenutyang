@@ -104,6 +104,12 @@ function displayDate(iso: string) {
   return new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+// Keep the existing string field compatible with old documents while allowing
+// newly saved documents to contain more than one technician.
+function splitTechnicianNames(value: string | undefined) {
+  return value ? value.split(',').map(name => name.trim()).filter(Boolean) : [];
+}
+
 const inputCls = "w-full px-3 py-2.5 rounded-xl border text-sm text-slate-800 focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-500/10 transition-colors placeholder:text-slate-300 disabled:text-slate-400";
 
 function fieldCls(value: unknown, extra = '') {
@@ -438,7 +444,8 @@ export function NewDocumentClient({
   const [hasWithholding, setHasWithholding] = useState((prefill?.withholdingTaxRate ?? 0) > 0);
   const [withholdingTaxRate, setWithholdingTaxRate] = useState<number | ''>(prefill?.withholdingTaxRate || '');
   const [note,            setNote]            = useState(prefill?.note ?? '');
-  const [technicianName,  setTechnicianName]  = useState(prefill?.technicianName ?? '');
+  const [technicianNames, setTechnicianNames] = useState<string[]>(() => splitTechnicianNames(prefill?.technicianName));
+  const [technicianPick, setTechnicianPick] = useState('');
   const [showPaymentInfo, setShowPaymentInfo] = useState(prefill?.showPaymentInfo ?? false);
 
   // error
@@ -536,7 +543,7 @@ export function NewDocumentClient({
         withholdingTaxRate: hasWithholding && typeof withholdingTaxRate === 'number' ? withholdingTaxRate : 0,
         withholdingAmount:  calc.withholdingAmount,
         paymentMethod,
-        technicianName: technicianName.trim(),
+        technicianName: technicianNames.join(', '),
         depositAmount,
         costPrice: manualCostPrice ?? lines.reduce((sum, l) => sum + l.lineCostPrice * l.qty, 0),
         note:          note.trim(),
@@ -697,9 +704,9 @@ export function NewDocumentClient({
               <div className="relative">
                 <HardHat size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 <select
-                  value={technicianName}
-                  onChange={e => setTechnicianName(e.target.value)}
-                  className={fieldCls(technicianName, 'appearance-none pl-8 pr-9')}
+                  value={technicianPick}
+                  onChange={e => setTechnicianPick(e.target.value)}
+                  className={fieldCls(technicianPick, 'appearance-none pl-8 pr-9')}
                 >
                   <option value="">— ไม่ระบุ —</option>
                   {Object.entries(
@@ -717,6 +724,30 @@ export function NewDocumentClient({
                     </optgroup>
                   ))}
                 </select>
+                <button
+                  type="button"
+                  disabled={!technicianPick}
+                  onClick={() => {
+                    if (!technicianPick || technicianNames.includes(technicianPick)) return;
+                    setTechnicianNames(current => [...current, technicianPick]);
+                    setTechnicianPick('');
+                  }}
+                  className="mt-2 w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-green-200 text-green-700 text-xs font-bold hover:bg-green-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  <Plus size={13} /> เพิ่มช่างที่เลือก
+                </button>
+                {technicianNames.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {technicianNames.map(name => (
+                      <span key={name} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-green-50 border border-green-200 text-green-700 text-xs font-semibold">
+                        {name}
+                        <button type="button" onClick={() => setTechnicianNames(current => current.filter(item => item !== name))} className="text-green-500 hover:text-red-500" aria-label={`ลบ ${name}`}>
+                          <X size={12} />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
                 <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
               </div>
             </div>

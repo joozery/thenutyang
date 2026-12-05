@@ -150,25 +150,33 @@ export function ReportsClient({
               <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-red-400 inline-block" />รายจ่าย</span>
             </div>
           </div>
-          <div className="flex items-end gap-2 h-48 overflow-x-auto pb-2">
+          <div className="flex items-end gap-2 h-56 overflow-x-auto pb-2">
             {summary.monthly.map((m) => (
               <div key={`${m.year}-${m.month}`} className="flex-1 min-w-[48px] flex flex-col items-center gap-1">
-                <div className="w-full flex items-end gap-0.5" style={{ height: '160px' }}>
+                <div className="w-full flex items-end gap-0.5" style={{ height: '190px' }}>
                   <div
                     className="flex-1 bg-emerald-500 rounded-t-md hover:bg-emerald-600 transition-colors"
-                    style={{ height: `${Math.max((m.income / maxBar) * 150, m.income > 0 ? 2 : 0)}px` }}
+                    style={{ height: `${Math.max((m.income / maxBar) * 180, m.income > 0 ? 2 : 0)}px` }}
                     title={`รายรับ ฿${fmt(m.income)}`}
                   />
                   <div
                     className="flex-1 bg-red-400 rounded-t-md hover:bg-red-500 transition-colors"
-                    style={{ height: `${Math.max((m.expense / maxBar) * 150, m.expense > 0 ? 2 : 0)}px` }}
+                    style={{ height: `${Math.max((m.expense / maxBar) * 180, m.expense > 0 ? 2 : 0)}px` }}
                     title={`รายจ่าย ฿${fmt(m.expense)}`}
                   />
                 </div>
                 <span className="text-[11px] text-slate-400 font-medium truncate w-full text-center">{m.label}</span>
-                <span className={`text-[10px] font-bold ${m.net >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>
-                  {m.net >= 0 ? '+' : ''}{fmtK(m.net)}
-                </span>
+                <div className="w-full space-y-0.5 text-[10px] font-semibold leading-tight text-center">
+                  <span className="block text-emerald-600 truncate" title={`รายรับ ${fmtK(m.income)}`}>
+                    รับ {fmtK(m.income)}
+                  </span>
+                  <span className="block text-red-500 truncate" title={`รายจ่าย ${fmtK(m.expense)}`}>
+                    จ่าย {fmtK(m.expense)}
+                  </span>
+                  <span className={`block truncate ${m.net >= 0 ? 'text-blue-600' : 'text-red-700'}`} title={`${m.net >= 0 ? 'กำไร' : 'ขาดทุน'} ${fmtK(Math.abs(m.net))}`}>
+                    {m.net >= 0 ? 'กำไร' : 'ขาดทุน'} {fmtK(Math.abs(m.net))}
+                  </span>
+                </div>
               </div>
             ))}
           </div>
