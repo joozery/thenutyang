@@ -48,14 +48,16 @@ export function parseAttLog(body: string): Punch[] {
 
 type EmpLite = { _id: unknown; empId: string; name: string; shiftStart: string; shiftEnd: string };
 
-// จับคู่ PIN กับ empId — ตรงตัว หรือเทียบเฉพาะตัวเลข เช่น User ID ในเครื่อง '7' ↔ 'EMP-007'
+// จับคู่ PIN กับ empId — ตรงตัว หรือเทียบเฉพาะตัวเลข เช่น User ID ในเครื่อง '7' หรือ 'N0007' ↔ 'EMP-007'
 function matchEmployee(pin: string, employees: EmpLite[]): EmpLite | undefined {
   const exact = employees.find(e => e.empId.trim() === pin);
   if (exact) return exact;
-  if (/^\d+$/.test(pin)) {
+  // ตัวอักษรนำหน้าได้ เช่น 'N0005' → 5 (ตัวเลขต้องอยู่ท้ายสุด)
+  const m = pin.match(/^[A-Za-z_-]*(\d+)$/);
+  if (m) {
     return employees.find(e => {
       const digits = e.empId.replace(/\D/g, '');
-      return digits !== '' && Number(digits) === Number(pin);
+      return digits !== '' && Number(digits) === Number(m[1]);
     });
   }
   return undefined;
