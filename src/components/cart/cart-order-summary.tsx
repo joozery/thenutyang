@@ -28,7 +28,7 @@ export function CartOrderSummary({
             <div className="flex-1 min-w-0">
               <p className="font-bold text-slate-800 text-xs truncate">{item.brand} {item.model}</p>
               <p className="text-[11px] text-slate-400">{item.size}</p>
-              <p className="text-xs font-black text-green-600 mt-0.5">฿{item.price.toLocaleString()}</p>
+              <p className="text-xs font-black text-green-600 mt-0.5">฿{item.price.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
             </div>
             <div className="flex items-center gap-1 border border-slate-200 rounded-lg shrink-0">
               <button type="button" onClick={() => setQuantity(item.id, item.quantity - 1)}
@@ -51,7 +51,7 @@ export function CartOrderSummary({
 
       <div className="flex items-center justify-between pt-3 border-t border-slate-100">
         <span className="text-sm font-bold text-slate-700">ราคารวม</span>
-        <span className="text-xl font-black text-green-600">฿{totalPrice.toLocaleString()}</span>
+        <span className="text-xl font-black text-green-600">฿{totalPrice.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
       </div>
 
       {error && (

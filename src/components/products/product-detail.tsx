@@ -56,17 +56,17 @@ export function ProductDetail({
             {/* Price */}
             <div className="bg-green-50 rounded-xl p-4">
               <div className="flex items-end gap-3">
-                <span className="text-3xl font-black text-green-600">฿{product.priceCash.toLocaleString()}</span>
+                <span className="text-3xl font-black text-green-600">฿{product.priceCash.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 <span className="text-sm text-slate-500 mb-1">(เงินสด)</span>
               </div>
               {product.oldPrice && (
                 <p className="text-sm text-slate-400 mt-1">
-                  ราคาปกติ <span className="line-through">฿{product.oldPrice.toLocaleString()}</span>
-                  <span className="ml-2 text-amber-600 font-bold">ประหยัด ฿{(product.oldPrice - product.priceCash).toLocaleString()}</span>
+                  ราคาปกติ <span className="line-through">฿{product.oldPrice.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                  <span className="ml-2 text-amber-600 font-bold">ประหยัด ฿{(product.oldPrice - product.priceCash).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </p>
               )}
               {product.priceCredit > 0 && (
-                <p className="text-xs text-slate-500 mt-2">รูดบัตร ฿{product.priceCredit.toLocaleString()}{product.priceInstallment > 0 && ` · ผ่อน 0% ฿${product.priceInstallment.toLocaleString()}`}</p>
+                <p className="text-xs text-slate-500 mt-2">รูดบัตร ฿{product.priceCredit.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{product.priceInstallment > 0 && ` · ผ่อน 0% ฿${product.priceInstallment.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}</p>
               )}
             </div>
 

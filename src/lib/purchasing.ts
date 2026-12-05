@@ -157,13 +157,30 @@ export async function getPurchaseOrdersPage(options: PurchaseListOptions = {}): 
 
   if (search) {
     const rx = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-    const amount = Number(search.replace(/[,฿\s]/g, ''));
+    const amountText = search.replace(/[,฿\s]/g, '');
+    const amount = Number(amountText);
     const searchFields: Record<string, unknown>[] = [
       { poNumber: rx },
       { 'supplierSnapshot.name': rx },
       { reference: rx },
     ];
-    if (Number.isFinite(amount)) searchFields.push({ grandTotal: amount });
+    if (Number.isFinite(amount)) {
+      if (/^\d+$/.test(amountText)) {
+        // Match amount prefixes too: searching "4498" should find 44980.
+        // Each range represents one possible number of trailing digits.
+        for (let extraDigits = 0; extraDigits <= 6; extraDigits += 1) {
+          const multiplier = 10 ** extraDigits;
+          searchFields.push({
+            grandTotal: {
+              $gte: amount * multiplier,
+              $lt: (amount + 1) * multiplier,
+            },
+          });
+        }
+      } else {
+        searchFields.push({ grandTotal: amount });
+      }
+    }
     conditions.push({ $or: searchFields });
   }
   const date: Record<string, Date> = {};

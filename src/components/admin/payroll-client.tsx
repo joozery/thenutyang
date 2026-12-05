@@ -9,7 +9,7 @@ import {
 import { generatePayroll, updatePayslip, markPaid, markAllPaid, markUnpaid, markAllUnpaid, deletePayslip } from '@/app/actions/payroll';
 import type { PayslipRow } from '@/lib/payroll';
 
-const fmt = (n: number) => `฿${Math.round(n).toLocaleString('th-TH')}`;
+const fmt = (n: number) => `฿${Math.round(n).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const THAI_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 function periodLabel(period: string) {

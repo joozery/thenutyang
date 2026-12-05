@@ -44,6 +44,6 @@ export async function syncVerifiedDeposit(booking: any): Promise<void> {
     paymentMethod: 'pending',
     status: 'deposit_paid',
     issuedAt: new Date(),
-    note: `มัดจำรับแล้ว ฿${deposit.toLocaleString()} (จอง ${booking.ref})`,
+    note: `มัดจำรับแล้ว ฿${deposit.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (จอง ${booking.ref})`,
   });
 }

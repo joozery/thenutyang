@@ -190,13 +190,13 @@ export function TiresGridClient({
 
                   <div className="mt-auto">
                     <div className="flex flex-col md:flex-row md:items-end gap-0.5 md:gap-2">
-                      <span className="text-[15px] md:text-xl font-black text-green-600 leading-none">฿{p.priceCash.toLocaleString()}</span>
+                      <span className="text-[15px] md:text-xl font-black text-green-600 leading-none">฿{p.priceCash.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                       {p.oldPrice ? (
-                        <span className="text-[9px] md:text-[11px] text-slate-400 line-through leading-none md:mb-0.5">฿{p.oldPrice.toLocaleString()}</span>
+                        <span className="text-[9px] md:text-[11px] text-slate-400 line-through leading-none md:mb-0.5">฿{p.oldPrice.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                       ) : null}
                     </div>
                     {p.priceInstallment > 0 && (
-                      <p className="text-[9px] md:text-[10px] text-slate-400 mt-1">ผ่อน 0% ฿{p.priceInstallment.toLocaleString()}/ด.</p>
+                      <p className="text-[9px] md:text-[10px] text-slate-400 mt-1">ผ่อน 0% ฿{p.priceInstallment.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/ด.</p>
                     )}
                   </div>
                 </Link>

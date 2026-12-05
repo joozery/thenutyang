@@ -77,13 +77,13 @@ export function POTemplate({ order, documentSettings }: { order: PORow; document
                 <td className="py-2 px-3 border-b border-slate-100 font-medium">{item.productName}</td>
                 <td className="text-center py-2 px-3 border-b border-slate-100">{item.qty}</td>
                 <td className="text-center py-2 px-3 border-b border-slate-100 text-xs text-slate-800">{item.unit}</td>
-                <td className="text-right py-2 px-3 border-b border-slate-100 tabular-nums">฿{item.unitPrice.toLocaleString()}</td>
+                <td className="text-right py-2 px-3 border-b border-slate-100 tabular-nums">฿{item.unitPrice.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                 <td className="text-right py-2 px-3 border-b border-slate-100 text-xs">
                   {item.discount > 0
-                    ? item.discountType === 'amt' ? `฿${item.discount.toLocaleString()}` : `${item.discount}%`
+                    ? item.discountType === 'amt' ? `฿${item.discount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : `${item.discount}%`
                     : '—'}
                 </td>
-                <td className="text-right py-2 px-3 border-b border-slate-100 font-semibold tabular-nums">฿{item.lineTotal.toLocaleString()}</td>
+                <td className="text-right py-2 px-3 border-b border-slate-100 font-semibold tabular-nums">฿{item.lineTotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
               </tr>
             ))}
             {Array.from({ length: Math.max(0, 5 - order.items.length) }).map((_, i) => (
@@ -107,8 +107,8 @@ export function POTemplate({ order, documentSettings }: { order: PORow; document
         <div className="w-56 shrink-0">
           <table className="w-full text-sm">
             <tbody>
-              <tr><td className="py-1 text-slate-800 text-xs">ราคารวมสินค้า</td><td className="py-1 text-right tabular-nums font-medium">฿{order.subtotal.toLocaleString()}</td></tr>
-              <tr><td className="py-1 text-slate-800 text-xs">ส่วนลดรวม</td><td className="py-1 text-right tabular-nums text-emerald-600">-฿{order.totalDiscount.toLocaleString()}</td></tr>
+              <tr><td className="py-1 text-slate-800 text-xs">ราคารวมสินค้า</td><td className="py-1 text-right tabular-nums font-medium">฿{order.subtotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td></tr>
+              <tr><td className="py-1 text-slate-800 text-xs">ส่วนลดรวม</td><td className="py-1 text-right tabular-nums text-emerald-600">-฿{order.totalDiscount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td></tr>
               <tr className="border-t border-slate-200">
                 <td className="py-1 pt-2 text-slate-800 text-xs">ภาษีมูลค่าเพิ่ม 7%</td>
                 <td className="py-1 pt-2 text-right tabular-nums">฿{order.vat.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>

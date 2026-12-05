@@ -279,7 +279,7 @@ export function FinanceClient({
                     <div className="flex justify-between text-sm mb-1">
                       <span className="font-medium text-slate-700">{cat.label}</span>
                       <span className={`font-bold ${cat.amount < 0 ? 'text-red-500' : 'text-slate-800'}`}>
-                        {cat.amount < 0 ? '-' : ''}฿{Math.abs(cat.amount).toLocaleString()}
+                        {cat.amount < 0 ? '-' : ''}฿{Math.abs(cat.amount).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </span>
                     </div>
                     <div className="w-full bg-slate-100 rounded-full h-1.5">
@@ -301,7 +301,7 @@ export function FinanceClient({
                   <div key={cat.label}>
                     <div className="flex justify-between text-sm mb-1">
                       <span className="font-medium text-slate-700">{cat.label}</span>
-                      <span className="font-bold text-slate-800">฿{cat.amount.toLocaleString()}</span>
+                      <span className="font-bold text-slate-800">฿{cat.amount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>
                     <div className="w-full bg-slate-100 rounded-full h-1.5">
                       <div className={`h-1.5 rounded-full ${['bg-slate-700', 'bg-slate-400', 'bg-slate-300'][i % 3]}`} style={{ width: `${cat.pct}%` }} />

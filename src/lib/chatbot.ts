@@ -303,8 +303,8 @@ function buildTireCarousel(items: Tire[], query: string): object {
               layout: 'baseline',
               margin: 'sm',
               contents: [
-                { type: 'text', text: `฿${tire.price.toLocaleString()}`, size: 'xl', weight: 'bold', color: '#00E050', flex: 1 },
-                ...(tire.oldPrice ? [{ type: 'text', text: `฿${tire.oldPrice.toLocaleString()}`, size: 'xs', color: '#bbbbbb', decoration: 'line-through' as const }] : []),
+                { type: 'text', text: `฿${tire.price.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, size: 'xl', weight: 'bold', color: '#00E050', flex: 1 },
+                ...(tire.oldPrice ? [{ type: 'text', text: `฿${tire.oldPrice.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, size: 'xs', color: '#bbbbbb', decoration: 'line-through' as const }] : []),
               ],
             },
             { type: 'text', text: '/เส้น', size: 'xxs', color: '#aaaaaa' },

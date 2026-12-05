@@ -49,11 +49,11 @@ export default async function BookingConfirmPage({
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500">ยอดรวม</span>
-              <span className="font-bold text-slate-900">฿{booking.totalAmount.toLocaleString()}</span>
+              <span className="font-bold text-slate-900">฿{booking.totalAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
             </div>
             <div className="flex justify-between pt-2 border-t border-slate-100">
               <span className="text-slate-500">ยอดคงเหลือชำระหน้าร้าน</span>
-              <span className="font-bold text-green-600">฿{booking.remainingAmount.toLocaleString()}</span>
+              <span className="font-bold text-green-600">฿{booking.remainingAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
             </div>
           </div>
         </div>

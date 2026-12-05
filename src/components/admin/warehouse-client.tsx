@@ -627,8 +627,8 @@ function StockTable({ items, pagination, initialFilters, lowCount, onAdjust, onH
                   </span>
                   <span className="text-[12px] text-slate-400 ml-1.5 font-medium">เส้น</span>
                 </td>
-                <td className="px-5 py-4 text-right text-slate-500 font-semibold text-[13px]">฿{p.priceCash.toLocaleString()}</td>
-                <td className="px-5 py-4 text-center font-bold text-slate-700 text-[13px]">฿{p.stockValue.toLocaleString()}</td>
+                <td className="px-5 py-4 text-right text-slate-500 font-semibold text-[13px]">฿{p.priceCash.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td className="px-5 py-4 text-center font-bold text-slate-700 text-[13px]">฿{p.stockValue.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                 <td className="px-5 py-4 text-center">
                   {p.stock < 0
                     ? <span className="inline-flex items-center justify-center min-w-[70px] text-[11px] font-bold px-2 py-1 rounded-full bg-red-100 text-red-600">ติดลบ (รอของ)</span>
@@ -910,7 +910,7 @@ export function WarehouseClient({
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
           {[
-            { label: 'มูลค่าสต๊อกรวม', value: `฿${stats.totalValue.toLocaleString()}`, sub: `${stats.totalItems.toLocaleString()} ชิ้น`, color: 'text-slate-800', icon: <Package size={18} className="text-emerald-600" />, bg: 'bg-emerald-50' },
+            { label: 'มูลค่าสต๊อกรวม', value: `฿${stats.totalValue.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, sub: `${stats.totalItems.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ชิ้น`, color: 'text-slate-800', icon: <Package size={18} className="text-emerald-600" />, bg: 'bg-emerald-50' },
             { label: 'สินค้าทั้งหมด',   value: String(stats.totalItems), sub: `< 8 เส้น`, color: 'text-slate-800', icon: <Tag size={18} className="text-blue-600" />, bg: 'bg-blue-50' },
             { label: 'รับเข้าวันนี้',   value: `+${stats.todayIn}`,  sub: '0 ชิ้น', color: 'text-emerald-600', icon: <Download size={18} className="text-emerald-600" />, bg: 'bg-emerald-50' },
             { label: 'เบิกออกวันนี้',   value: `-${stats.todayOut}`, sub: '0 ชิ้น', color: 'text-rose-600', icon: <Upload size={18} className="text-rose-600" />, bg: 'bg-rose-50' },

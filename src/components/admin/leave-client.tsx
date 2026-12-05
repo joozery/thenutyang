@@ -239,7 +239,7 @@ export function LeaveClient({ requests: leaves, employees }: { requests: LeaveRo
                       </span>
                       <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full w-fit ${l.deductPay ? 'bg-red-50 text-red-500' : 'bg-emerald-50 text-emerald-600'}`}>
                         {!l.deductPay ? 'ไม่หักเงิน'
-                          : l.deductAmount > 0 ? `หักเงิน ฿${l.deductAmount.toLocaleString()}`
+                          : l.deductAmount > 0 ? `หักเงิน ฿${l.deductAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                           : l.deductDays > 0 ? `หักเงินเดือน (${l.deductDays} วัน)`
                           : 'หักเงินเดือน'}
                       </span>

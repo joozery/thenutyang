@@ -57,13 +57,13 @@ export default async function BookingSuccessPage({
                     <p className="font-medium text-slate-800 truncate">{item.tireName}</p>
                     <p className="text-xs text-slate-400 mt-0.5">{item.quantity} เส้น</p>
                   </div>
-                  <p className="font-bold text-slate-800 shrink-0">฿{item.totalAmount.toLocaleString()}</p>
+                  <p className="font-bold text-slate-800 shrink-0">฿{item.totalAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                 </div>
               ))}
             </div>
             <div className="flex items-center justify-between pt-3 mt-1 border-t border-slate-100">
               <span className="text-sm font-bold text-slate-700">ยอดรวมทั้งหมด</span>
-              <span className="text-lg font-black text-green-600">฿{order.totalAmount.toLocaleString()}</span>
+              <span className="text-lg font-black text-green-600">฿{order.totalAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
             </div>
             <Link
               href={`/booking/print?ref=${orderRef}`}

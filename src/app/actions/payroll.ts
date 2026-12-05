@@ -138,7 +138,7 @@ export async function updatePayslip(id: string, bonus: number, otherDeduct: numb
         $set: {
           amount: c.netPay,
           description: `เงินเดือน ${p.employeeName} รอบ ${p.period} (แก้ไข)`,
-          note: `โบนัส ฿${bonus.toLocaleString()} | หักอื่นๆ ฿${otherDeduct.toLocaleString()}`,
+          note: `โบนัส ฿${bonus.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} | หักอื่นๆ ฿${otherDeduct.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
         },
       });
     }
@@ -167,7 +167,7 @@ export async function markPaid(id: string, dateStr?: string): Promise<Result> {
           amount: p.netPay,
           description: `เงินเดือน ${p.employeeName} รอบ ${p.period}`,
           expenseDate: paidAt,
-          note: `โบนัส ฿${(p.bonus ?? 0).toLocaleString()} | หักอื่นๆ ฿${(p.otherDeduct ?? 0).toLocaleString()}`,
+          note: `โบนัส ฿${(p.bonus ?? 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} | หักอื่นๆ ฿${(p.otherDeduct ?? 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
         },
       });
       await Payslip.findByIdAndUpdate(id, { $set: { status: 'paid', paidAt } });
@@ -194,7 +194,7 @@ export async function markPaid(id: string, dateStr?: string): Promise<Result> {
       description: `เงินเดือน ${p.employeeName} รอบ ${p.period}`,
       amount: p.netPay,
       expenseDate: paidAt,
-      note: `โบนัส ฿${(p.bonus ?? 0).toLocaleString()} | หักอื่นๆ ฿${(p.otherDeduct ?? 0).toLocaleString()}`,
+      note: `โบนัส ฿${(p.bonus ?? 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} | หักอื่นๆ ฿${(p.otherDeduct ?? 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
     });
 
     await Payslip.findByIdAndUpdate(id, { $set: { expenseId: exp._id } });

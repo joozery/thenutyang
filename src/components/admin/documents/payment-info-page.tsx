@@ -42,7 +42,7 @@ export function PaymentInfoPage({
 
       <div className="bg-green-50 border border-green-100 rounded-xl p-4 mb-5 flex items-center justify-between">
         <span className="font-bold text-slate-800">ยอดที่ต้องชำระ</span>
-        <span className="text-2xl font-black text-green-700 tabular-nums">฿{grandTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+        <span className="text-2xl font-black text-green-700 tabular-nums">฿{grandTotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
       </div>
 
       <div className="grid grid-cols-2 gap-5">

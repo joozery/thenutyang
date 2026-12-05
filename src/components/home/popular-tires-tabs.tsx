@@ -74,9 +74,9 @@ export function PopularTiresTabs({ tabs }: { tabs: PopularTab[] }) {
               {/* Bottom Section: Price & Buttons */}
               <div className="mt-auto">
                 <div className="flex flex-col md:flex-row md:items-end gap-0.5 md:gap-2 mb-3">
-                  <span className="text-[14px] md:text-xl font-black text-green-600 leading-none">฿ {tire.priceCash.toLocaleString()}</span>
+                  <span className="text-[14px] md:text-xl font-black text-green-600 leading-none">฿ {tire.priceCash.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                   {tire.oldPrice && (
-                    <span className="text-[9px] md:text-[11px] text-slate-400 line-through leading-none md:mb-0.5">฿ {tire.oldPrice.toLocaleString()}</span>
+                    <span className="text-[9px] md:text-[11px] text-slate-400 line-through leading-none md:mb-0.5">฿ {tire.oldPrice.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                   )}
                 </div>
 

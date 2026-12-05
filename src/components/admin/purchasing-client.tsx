@@ -122,23 +122,23 @@ function PODetailModal({
                         <td className="px-4 py-3 font-medium text-slate-800">{item.productName}</td>
                         <td className="px-3 py-3 text-center text-slate-500">{item.year || '-'}</td>
                         <td className="px-3 py-3 text-center text-slate-600">{item.qty} {item.unit}</td>
-                        <td className="px-4 py-3 text-right text-slate-600">฿{item.unitPrice.toLocaleString()}</td>
-                        <td className="px-4 py-3 text-right font-semibold text-slate-800">฿{item.lineTotal.toLocaleString()}</td>
+                        <td className="px-4 py-3 text-right text-slate-600">฿{item.unitPrice.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                        <td className="px-4 py-3 text-right font-semibold text-slate-800">฿{item.lineTotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                       </tr>
                     ))}
                   </tbody>
                   <tfoot>
                     <tr className="bg-slate-50 border-t border-slate-100 text-xs">
                       <td colSpan={4} className="px-4 py-2 text-right text-slate-500">ก่อนภาษี</td>
-                      <td className="px-4 py-2 text-right font-semibold text-slate-700">฿{order.subtotal.toLocaleString()}</td>
+                      <td className="px-4 py-2 text-right font-semibold text-slate-700">฿{order.subtotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                     </tr>
                     <tr className="bg-slate-50 text-xs">
                       <td colSpan={4} className="px-4 py-2 text-right text-slate-500">VAT 7%</td>
-                      <td className="px-4 py-2 text-right font-semibold text-slate-700">฿{order.vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
+                      <td className="px-4 py-2 text-right font-semibold text-slate-700">฿{order.vat.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                     </tr>
                     <tr className="bg-slate-50 border-t border-slate-200">
                       <td colSpan={4} className="px-4 py-3 text-right text-sm font-bold text-slate-700">มูลค่ารวมสุทธิ</td>
-                      <td className="px-4 py-3 text-right font-black text-green-600">฿{order.grandTotal.toLocaleString()}</td>
+                      <td className="px-4 py-3 text-right font-black text-green-600">฿{order.grandTotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -285,14 +285,14 @@ function ReturnModal({ order, onClose, onSuccess }: {
                   <tr key={i}>
                     <td className="px-3 py-2 text-slate-700">{item.productName}</td>
                     <td className="px-3 py-2 text-center text-slate-500">{item.qty} {item.unit}</td>
-                    <td className="px-3 py-2 text-right font-semibold text-slate-700">฿{item.lineTotal.toLocaleString()}</td>
+                    <td className="px-3 py-2 text-right font-semibold text-slate-700">฿{item.lineTotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
                 <tr className="border-t border-slate-200">
                   <td colSpan={2} className="px-3 py-2 text-right text-slate-500 font-semibold">มูลค่ารวม PO</td>
-                  <td className="px-3 py-2 text-right font-black text-slate-800">฿{order.grandTotal.toLocaleString()}</td>
+                  <td className="px-3 py-2 text-right font-black text-slate-800">฿{order.grandTotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                 </tr>
               </tfoot>
             </table>
@@ -326,7 +326,7 @@ function ReturnModal({ order, onClose, onSuccess }: {
             <div className="bg-blue-50 border border-blue-100 rounded-xl p-3 flex items-start gap-2">
               <Banknote size={16} className="text-blue-500 mt-0.5 shrink-0" />
               <p className="text-xs text-blue-700">
-                ยอดเงินคืน <strong>฿{refundAmount.toLocaleString()}</strong> จะถูกบันทึกเป็น
+                ยอดเงินคืน <strong>฿{refundAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> จะถูกบันทึกเป็น
                 &quot;รอรับเงินคืน&quot; — กดยืนยันรับเงินในแท็บ &quot;ประวัติคืนสินค้า&quot; เมื่อได้รับจริง
               </p>
             </div>
@@ -452,7 +452,7 @@ function POPaymentModal({ order, onConfirm, onClose }: {
         <div className="space-y-4 mb-6">
           <div className="bg-slate-50 p-3 rounded-xl flex justify-between">
             <span className="text-sm text-slate-500">ยอดที่ต้องชำระ (คงเหลือ)</span>
-            <span className="text-sm font-bold text-slate-800">฿{remaining.toLocaleString()}</span>
+            <span className="text-sm font-bold text-slate-800">฿{remaining.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-500 mb-1.5">จำนวนเงินที่ชำระ (บาท)</label>
@@ -498,7 +498,7 @@ function RefundReceivedModal({ ret, onClose, onSuccess }: {
         </div>
         <h3 className="text-center text-lg font-black text-slate-900 mb-1">ยืนยันรับเงินคืน</h3>
         <p className="text-center text-sm text-slate-500 mb-4">
-          {ret.returnNumber} · <span className="font-bold text-green-600">฿{ret.refundAmount.toLocaleString()}</span>
+          {ret.returnNumber} · <span className="font-bold text-green-600">฿{ret.refundAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
         </p>
         <div className="mb-5">
           <label className="block text-xs font-semibold text-slate-500 mb-1.5">วันที่รับเงินคืน</label>
@@ -553,7 +553,7 @@ function ReturnsTab({ returns, onMarkReceived }: { returns: StockReturnRow[]; on
               <td className="px-4 py-3.5 text-slate-500">{fmtDate(ret.returnDate)}</td>
               <td className="px-4 py-3.5 text-slate-500 max-w-[180px] truncate">{ret.reason}</td>
               <td className="px-4 py-3.5 text-right font-bold text-slate-800">
-                {ret.refundAmount > 0 ? `฿${ret.refundAmount.toLocaleString()}` : '—'}
+                {ret.refundAmount > 0 ? `฿${ret.refundAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}
               </td>
               <td className="px-4 py-3.5 text-center">
                 {ret.refundAmount === 0 ? (
@@ -756,7 +756,7 @@ export function PurchasingClient({ initialOrders, initialReturns, pagination, su
           {[
             { label: 'รอรับสินค้า',              value: String(stats.pending) },
             { label: 'รับแล้วทั้งหมด',            value: String(stats.received) },
-            { label: 'มูลค่ารวม (ไม่รวมยกเลิก)', value: `฿${stats.totalValue.toLocaleString()}` },
+            { label: 'มูลค่ารวม (ไม่รวมยกเลิก)', value: `฿${stats.totalValue.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
             { label: 'ซัพพลายเออร์',              value: String(stats.suppliers) },
           ].map(s => (
             <div key={s.label} className="bg-white border border-slate-100 rounded-xl p-4">
@@ -867,7 +867,7 @@ export function PurchasingClient({ initialOrders, initialReturns, pagination, su
                         </div>
                       </td>
                       <td className="px-4 py-3.5 text-center text-slate-600">{o.items.length} รายการ</td>
-                      <td className="px-4 py-3.5 text-right font-bold text-slate-800">฿{o.grandTotal.toLocaleString()}</td>
+                      <td className="px-4 py-3.5 text-right font-bold text-slate-800">฿{o.grandTotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                       <td className="px-4 py-3.5 text-slate-500">{fmtDate(o.orderDate)}</td>
                       <td className="px-4 py-3.5 text-slate-500">{fmtDate(o.dueDate)}</td>
                       <td className="px-4 py-3.5 text-center">
@@ -996,7 +996,7 @@ export function PurchasingClient({ initialOrders, initialReturns, pagination, su
               <h3 className="text-base font-black text-slate-900">ลบใบสั่งซื้อนี้?</h3>
             </div>
             <p className="text-sm text-slate-600 mb-2">
-              <span className="font-bold">{deleteTarget.poNumber}</span> · {deleteTarget.supplier} · ฿{deleteTarget.grandTotal.toLocaleString()}
+              <span className="font-bold">{deleteTarget.poNumber}</span> · {deleteTarget.supplier} · ฿{deleteTarget.grandTotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </p>
             <p className="text-xs text-slate-400 mb-5">
               ลบแล้วกู้คืนไม่ได้ — สต๊อกและประวัติคลังที่เกิดจากใบนี้จะถูกถอนออก

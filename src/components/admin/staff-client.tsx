@@ -67,7 +67,7 @@ const EMPTY_FORM = {
 
 const fmtDate = (iso: string) =>
   iso ? new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
-const fmtBaht = (n: number) => `฿${n.toLocaleString('th-TH')}`;
+const fmtBaht = (n: number) => `฿${n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export function StaffClient({ initialEmployees }: { initialEmployees: EmployeeRow[] }) {
   const router = useRouter();
@@ -392,7 +392,7 @@ export function StaffClient({ initialEmployees }: { initialEmployees: EmployeeRo
                           </div>
                           <p className="text-[10px] text-slate-400 mt-1">
                             {form.sssCustomAmount > 0
-                              ? `หักเดือนละ ฿${form.sssCustomAmount.toLocaleString('th-TH')} ตามที่กำหนด`
+                              ? `หักเดือนละ ฿${form.sssCustomAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ตามที่กำหนด`
                               : 'คำนวณอัตโนมัติ 5% ของเงินเดือน (ฐานสูงสุด 15,000 → หักสูงสุด 750)'}
                           </p>
                         </div>

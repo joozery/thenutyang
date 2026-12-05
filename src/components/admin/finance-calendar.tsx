@@ -83,10 +83,10 @@ export function FinanceCalendar({
         </h2>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-3 text-xs font-semibold">
-            <span className="text-green-600">รับ +฿{monthIn.toLocaleString()}</span>
-            <span className="text-red-500">จ่าย -฿{monthOut.toLocaleString()}</span>
+            <span className="text-green-600">รับ +฿{monthIn.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            <span className="text-red-500">จ่าย -฿{monthOut.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
             <span className="text-slate-900">
-              คงเหลือ ฿{(monthIn - monthOut).toLocaleString()}
+              คงเหลือ ฿{(monthIn - monthOut).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
           <div className="flex items-center gap-1">
@@ -182,14 +182,14 @@ export function FinanceCalendar({
                     </div>
                   </div>
                   <span className={`text-xs font-bold whitespace-nowrap ${t.type === 'in' ? 'text-green-600' : 'text-red-500'}`}>
-                    {t.type === 'in' ? '+' : '-'}฿{t.amount.toLocaleString()}
+                    {t.type === 'in' ? '+' : '-'}฿{t.amount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
               ))}
               <div className="flex justify-end gap-3 pt-1 text-[11px] font-bold">
-                <span className="text-green-600">รับ +฿{selectedAgg.income.toLocaleString()}</span>
-                <span className="text-red-500">จ่าย -฿{selectedAgg.expense.toLocaleString()}</span>
-                <span className="text-slate-900">คงเหลือ ฿{(selectedAgg.income - selectedAgg.expense).toLocaleString()}</span>
+                <span className="text-green-600">รับ +฿{selectedAgg.income.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                <span className="text-red-500">จ่าย -฿{selectedAgg.expense.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                <span className="text-slate-900">คงเหลือ ฿{(selectedAgg.income - selectedAgg.expense).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               </div>
             </div>
           )}

@@ -520,7 +520,7 @@ export async function recordPartialPayment(
     const remaining   = billingNote.grandTotal - alreadyPaid;
 
     if (amount > remaining + 0.01) {
-      return { success: false, error: `ยอดชำระเกินยอดคงเหลือ (คงเหลือ ฿${remaining.toLocaleString()})` };
+      return { success: false, error: `ยอดชำระเกินยอดคงเหลือ (คงเหลือ ฿${remaining.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})` };
     }
 
     const docNumber = await generateDocNumber('payment_note');

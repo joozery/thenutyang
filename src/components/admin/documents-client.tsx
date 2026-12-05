@@ -266,7 +266,7 @@ export function DocumentsClient({
       ? bs.balanceStatus === 'paid'
         ? { label: 'จ่ายครบแล้ว', cls: 'bg-emerald-50 text-emerald-600' }
         : bs.depositStatus === 'verified'
-        ? { label: `มัดจำแล้ว ฿${bs.depositAmount.toLocaleString()}`, cls: 'bg-emerald-50 text-emerald-600' }
+        ? { label: `มัดจำแล้ว ฿${bs.depositAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, cls: 'bg-emerald-50 text-emerald-600' }
         : bs.depositStatus === 'submitted'
         ? { label: 'รอตรวจสอบมัดจำ', cls: 'bg-amber-50 text-amber-600' }
         : bs.depositStatus === 'not_required'

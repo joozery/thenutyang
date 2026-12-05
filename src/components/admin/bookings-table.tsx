@@ -190,7 +190,7 @@ function AdminPaymentPanel({ booking }: { booking: Booking }) {
       <div className="grid grid-cols-2 gap-4">
         {/* Deposit */}
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-slate-600">มัดจำ {booking.depositAmount ? `(฿${booking.depositAmount.toLocaleString()})` : ''}</p>
+          <p className="text-xs font-semibold text-slate-600">มัดจำ {booking.depositAmount ? `(฿${booking.depositAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})` : ''}</p>
           <div className="flex items-center gap-2 flex-wrap">
             <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${depositInfo.cls}`}>{depositInfo.label}</span>
             {(['pending','submitted','verified','not_required'] as const).map(s => (
@@ -390,7 +390,7 @@ export function BookingsTable({
                         <p className="text-[13px] text-slate-800 font-semibold max-w-[200px] truncate" title={b.tireName}>{b.tireName}</p>
                         <div className="flex items-center gap-2 mt-1.5">
                           <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200/60">{b.quantity} เส้น</span>
-                          <span className="text-[12px] font-bold text-emerald-600">฿{(b.tirePrice * b.quantity).toLocaleString()}</span>
+                          <span className="text-[12px] font-bold text-emerald-600">฿{(b.tirePrice * b.quantity).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                         </div>
                       </div>
                     </td>

@@ -34,7 +34,7 @@ export function BalancePayment({ bookingRef, qrImage, remainingAmount, initialPa
           <Wallet className="w-5 h-5 text-blue-600" />
         </div>
         <div>
-          <p className="font-bold text-slate-800 text-sm">ชำระยอดคงเหลือ ฿{remainingAmount.toLocaleString()}</p>
+          <p className="font-bold text-slate-800 text-sm">ชำระยอดคงเหลือ ฿{remainingAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
           <p className="text-xs text-slate-500 mt-0.5">ไม่อยากรอจ่ายหน้าร้าน? โอนจ่ายล่วงหน้าได้เลย</p>
         </div>
       </div>

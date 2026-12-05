@@ -708,13 +708,13 @@ export function CustomersClient({ list, filters, carBrands = [], carModels = [] 
           <div className="absolute -right-6 -top-6 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
           <div className="relative z-10">
             <p className="text-green-100 font-medium text-xs mb-1">ยอดขายจากลูกค้า</p>
-            <p className="text-2xl font-black drop-shadow-sm tracking-tight">฿{customerSpent.toLocaleString()}</p>
+            <p className="text-2xl font-black drop-shadow-sm tracking-tight">฿{customerSpent.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
             <div className="mt-3 flex items-center justify-between gap-2 text-[10px]">
               <span className="inline-flex items-center gap-1.5 bg-white/20 px-2 py-0.5 rounded-full backdrop-blur-sm">
                 ลูกค้า {list.stats.customerCount.toLocaleString()} ราย
               </span>
               <span className="inline-flex items-center gap-1 bg-black/15 px-2 py-0.5 rounded-full backdrop-blur-sm" title="ยอดสั่งซื้อจากซัพพลายเออร์ — เงินออก ไม่ถูกนำมารวมกับยอดขาย">
-                <Handshake size={9} /> ยอดซื้อคู่ค้า ฿{partnerSpent.toLocaleString()}
+                <Handshake size={9} /> ยอดซื้อคู่ค้า ฿{partnerSpent.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
           </div>
@@ -882,7 +882,7 @@ export function CustomersClient({ list, filters, carBrands = [], carModels = [] 
                   </td>
                   <td className="px-4 py-3 text-right">
                     <span className="font-bold text-slate-800 text-sm">
-                      ฿{c.totalSpent.toLocaleString()}
+                      ฿{c.totalSpent.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-slate-500 text-xs font-medium">
@@ -968,7 +968,7 @@ export function CustomersClient({ list, filters, carBrands = [], carModels = [] 
             <div className="flex items-center justify-between p-5 border-b border-slate-100">
               <div>
                 <h2 className="font-black text-slate-900">{poTarget.name}</h2>
-                <p className="text-xs text-slate-400 mt-0.5">ใบสั่งซื้อทั้งหมด {poTarget.partnerPos?.length ?? 0} ใบ · รวม ฿{(poTarget.partnerPos ?? []).reduce((s, p) => s + p.grandTotal, 0).toLocaleString()}</p>
+                <p className="text-xs text-slate-400 mt-0.5">ใบสั่งซื้อทั้งหมด {poTarget.partnerPos?.length ?? 0} ใบ · รวม ฿{(poTarget.partnerPos ?? []).reduce((s, p) => s + p.grandTotal, 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
               </div>
               <button onClick={() => setPoTarget(null)} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"><X size={18} /></button>
             </div>
@@ -993,7 +993,7 @@ export function CustomersClient({ list, filters, carBrands = [], carModels = [] 
                     }`}>
                       {po.status === 'received' ? 'รับสินค้าแล้ว' : po.status === 'pending' ? 'รอรับสินค้า' : 'ร่าง'}
                     </span>
-                    <span className="text-sm font-bold text-slate-800">฿{po.grandTotal.toLocaleString()}</span>
+                    <span className="text-sm font-bold text-slate-800">฿{po.grandTotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                   </div>
                 </Link>
               ))}

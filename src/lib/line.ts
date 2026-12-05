@@ -131,7 +131,7 @@ export function buildQuoteFlexMessage(booking: IBooking) {
                 wrap: true,
               },
               infoRow('จำนวน', `${booking.quantity} เส้น`),
-              infoRow('ราคาต่อเส้น', `฿${booking.tirePrice.toLocaleString()}`),
+              infoRow('ราคาต่อเส้น', `฿${booking.tirePrice.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`),
             ],
           },
           separator(),
@@ -146,7 +146,7 @@ export function buildQuoteFlexMessage(booking: IBooking) {
                 layout: 'horizontal',
                 contents: [
                   { type: 'text', text: 'ราคารวม', size: 'sm', color: '#444444', flex: 1 },
-                  { type: 'text', text: `฿${totalPrice.toLocaleString()}`, size: 'sm', weight: 'bold', color: '#16a34a', align: 'end' },
+                  { type: 'text', text: `฿${totalPrice.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, size: 'sm', weight: 'bold', color: '#16a34a', align: 'end' },
                 ],
               },
               ...(needsDeposit ? [{
@@ -154,7 +154,7 @@ export function buildQuoteFlexMessage(booking: IBooking) {
                 layout: 'horizontal',
                 contents: [
                   { type: 'text', text: depositPaid ? 'มัดจำ (ชำระแล้ว)' : 'มัดจำที่ต้องชำระ', size: 'xs', color: '#888888', flex: 1 },
-                  { type: 'text', text: `฿${booking.depositAmount.toLocaleString()}`, size: 'xs', color: '#888888', align: 'end' },
+                  { type: 'text', text: `฿${booking.depositAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, size: 'xs', color: '#888888', align: 'end' },
                 ],
               }] : []),
               {
@@ -162,7 +162,7 @@ export function buildQuoteFlexMessage(booking: IBooking) {
                 layout: 'horizontal',
                 contents: [
                   { type: 'text', text: 'ยอดคงเหลือชำระหน้าร้าน', size: 'xs', color: '#888888', weight: 'bold', flex: 1 },
-                  { type: 'text', text: `฿${remaining.toLocaleString()}`, size: 'xs', color: '#888888', weight: 'bold', align: 'end' },
+                  { type: 'text', text: `฿${remaining.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, size: 'xs', color: '#888888', weight: 'bold', align: 'end' },
                 ],
               },
             ],
@@ -296,7 +296,7 @@ export function buildQuoteFlexMessageMulti(bookings: IBooking[]) {
                   contents: [
                     { type: 'text', text: b.tireName, size: 'sm', weight: 'bold', color: '#222222', wrap: true },
                     infoRow('จำนวน', `${b.quantity} เส้น`),
-                    infoRow('ราคารวม', `฿${itemTotals[i].toLocaleString()}`),
+                    infoRow('ราคารวม', `฿${itemTotals[i].toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`),
                   ],
                 },
                 ...(i < bookings.length - 1 ? [separator()] : []),
@@ -314,7 +314,7 @@ export function buildQuoteFlexMessageMulti(bookings: IBooking[]) {
                 layout: 'horizontal',
                 contents: [
                   { type: 'text', text: 'ราคารวมทั้งหมด', size: 'sm', color: '#444444', flex: 1 },
-                  { type: 'text', text: `฿${totalPrice.toLocaleString()}`, size: 'sm', weight: 'bold', color: '#16a34a', align: 'end' },
+                  { type: 'text', text: `฿${totalPrice.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, size: 'sm', weight: 'bold', color: '#16a34a', align: 'end' },
                 ],
               },
               ...(depositTotal > 0 ? [{
@@ -322,7 +322,7 @@ export function buildQuoteFlexMessageMulti(bookings: IBooking[]) {
                 layout: 'horizontal',
                 contents: [
                   { type: 'text', text: 'มัดจำที่ต้องชำระ (รวม)', size: 'xs', color: '#888888', flex: 1 },
-                  { type: 'text', text: `฿${depositTotal.toLocaleString()}`, size: 'xs', color: '#888888', align: 'end' },
+                  { type: 'text', text: `฿${depositTotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, size: 'xs', color: '#888888', align: 'end' },
                 ],
               }] : []),
               {
@@ -330,7 +330,7 @@ export function buildQuoteFlexMessageMulti(bookings: IBooking[]) {
                 layout: 'horizontal',
                 contents: [
                   { type: 'text', text: 'ยอดคงเหลือชำระหน้าร้าน', size: 'xs', color: '#888888', weight: 'bold', flex: 1 },
-                  { type: 'text', text: `฿${remainingTotal.toLocaleString()}`, size: 'xs', color: '#888888', weight: 'bold', align: 'end' },
+                  { type: 'text', text: `฿${remainingTotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, size: 'xs', color: '#888888', weight: 'bold', align: 'end' },
                 ],
               },
             ],

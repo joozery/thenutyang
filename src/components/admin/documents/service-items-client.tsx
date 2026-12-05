@@ -146,7 +146,7 @@ function ServicePanel({
               <div className="flex items-center justify-between">
                 <p className="text-sm font-bold text-slate-800">{form.name}</p>
                 <p className="text-base font-black text-green-700">
-                  ฿{(form.price || 0).toLocaleString()} <span className="text-xs font-medium text-slate-400">/ {form.unit || 'ครั้ง'}</span>
+                  ฿{(form.price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span className="text-xs font-medium text-slate-400">/ {form.unit || 'ครั้ง'}</span>
                 </p>
               </div>
             </div>
@@ -311,7 +311,7 @@ export function ServiceItemsClient({ items: initialItems }: { items: ServiceItem
                 {/* Price */}
                 <div className="flex items-baseline gap-1">
                   <span className={`text-2xl font-black ${color.price}`}>
-                    ฿{item.price.toLocaleString()}
+                    ฿{item.price.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                   <span className="text-xs text-slate-400 font-medium">/ {item.unit}</span>
                 </div>

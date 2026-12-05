@@ -678,7 +678,7 @@ export function NewDocumentClient({
                 </div>
                 {depositAmount > 0 && (
                   <p className="text-xs text-slate-400 mt-1">
-                    ยอดคงเหลือที่ต้องชำระ: <span className="font-bold text-slate-700">฿{Math.max(0, (calc.grandTotal - depositAmount)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                    ยอดคงเหลือที่ต้องชำระ: <span className="font-bold text-slate-700">฿{Math.max(0, (calc.grandTotal - depositAmount)).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                   </p>
                 )}
               </div>
@@ -1214,7 +1214,7 @@ export function NewDocumentClient({
           <div className="p-5 space-y-3">
             <div className="flex justify-between text-sm">
               <span className="text-slate-500">{vatMode !== 'none' ? 'มูลค่าสินค้า (ไม่รวม VAT)' : 'ราคารวมก่อนหักส่วนลด'}</span>
-              <span className="font-semibold tabular-nums">฿{(vatMode === 'included' ? calc.preVatAmount : calc.subtotal).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+              <span className="font-semibold tabular-nums">฿{(vatMode === 'included' ? calc.preVatAmount : calc.subtotal).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
             </div>
             {/* ส่วนลดรวมทั้งบิล */}
             <div className="flex items-center justify-between text-sm">
@@ -1234,13 +1234,13 @@ export function NewDocumentClient({
             {calc.discountTotal > 0 && (
               <div className="flex justify-between text-sm">
                 <span className="text-slate-500">ส่วนลดรวม</span>
-                <span className="font-semibold text-emerald-600 tabular-nums">-฿{calc.discountTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                <span className="font-semibold text-emerald-600 tabular-nums">-฿{calc.discountTotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               </div>
             )}
             {calc.discountTotal > 0 && (
               <div className="flex justify-between text-sm">
                 <span className="text-slate-500">ราคาหลังหักส่วนลด</span>
-                <span className="font-semibold tabular-nums">฿{calc.afterDisc.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                <span className="font-semibold tabular-nums">฿{calc.afterDisc.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               </div>
             )}
 
@@ -1266,12 +1266,12 @@ export function NewDocumentClient({
                 <div className="space-y-1.5 bg-slate-50 rounded-lg px-3 py-2.5">
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-400">{vatMode === 'included' ? 'ถอด VAT 7/107 จากยอดขาย' : 'บวก VAT 7% จากยอดขาย'}</span>
-                    <span className="font-medium tabular-nums text-slate-600">฿{calc.vatAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                    <span className="font-medium tabular-nums text-slate-600">฿{calc.vatAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                   </div>
                   {vatMode === 'extra' && (
                     <div className="flex justify-between text-xs">
                       <span className="text-slate-400">ยอดรวม (รวม VAT แล้ว)</span>
-                      <span className="font-semibold tabular-nums text-green-700">฿{calc.grandTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                      <span className="font-semibold tabular-nums text-green-700">฿{calc.grandTotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>
                   )}
                 </div>
@@ -1306,7 +1306,7 @@ export function NewDocumentClient({
                       <span className="text-slate-400 text-xs">%</span>
                     </div>
                   </div>
-                  <span className="font-medium text-rose-600 tabular-nums">-฿{calc.withholdingAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                  <span className="font-medium text-rose-600 tabular-nums">-฿{calc.withholdingAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
               )}
             </div>
@@ -1315,13 +1315,13 @@ export function NewDocumentClient({
               <div className="flex justify-between items-center">
                 <span className="font-bold text-slate-700">มูลค่ารวมสุทธิ</span>
                 <span className={`text-2xl font-black tabular-nums ${hasWithholding && calc.withholdingAmount > 0 ? 'text-slate-400 line-through text-lg' : 'text-green-600'}`}>
-                  ฿{calc.grandTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                  ฿{calc.grandTotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
               {hasWithholding && calc.withholdingAmount > 0 && (
                 <div className="flex justify-between items-center mt-1">
                   <span className="font-bold text-slate-700 text-sm">ยอดสุทธิที่ต้องชำระ</span>
-                  <span className="text-2xl font-black text-green-600 tabular-nums">฿{(calc.grandTotal - calc.withholdingAmount).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                  <span className="text-2xl font-black text-green-600 tabular-nums">฿{(calc.grandTotal - calc.withholdingAmount).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
               )}
             </div>
@@ -1411,7 +1411,7 @@ export function NewDocumentClient({
                 <p className="text-xs text-slate-400">{entry.data.size}</p>
               </div>
               <div className="text-right shrink-0">
-                <p className="text-sm font-bold text-green-600">฿{entry.data.priceCash.toLocaleString()}</p>
+                <p className="text-sm font-bold text-green-600">฿{entry.data.priceCash.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                 <p className={`text-[10px] font-semibold ${entry.data.stock === 0 ? 'text-red-500' : 'text-slate-400'}`}>สต็อก {entry.data.stock}</p>
               </div>
             </div>
@@ -1424,7 +1424,7 @@ export function NewDocumentClient({
                   <p className="text-[10px] font-bold text-amber-600 tracking-wide">บริการ</p>
                 </div>
               </div>
-              <p className="text-sm font-bold text-green-600 shrink-0">฿{entry.data.price.toLocaleString()} / {entry.data.unit}</p>
+              <p className="text-sm font-bold text-green-600 shrink-0">฿{entry.data.price.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / {entry.data.unit}</p>
             </div>
           )}
           onSelect={(entry) => selectPickerEntry(productPickerLineKey, entry)}

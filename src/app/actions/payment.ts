@@ -186,7 +186,7 @@ export async function markBalancePaid(ref: string, method: 'cash' | 'transfer' |
         description: `ค่าธรรมเนียมบัตรเครดิต - ${booking.ref}`,
         amount:      shortfall,
         expenseDate: new Date(),
-        note:        `ยอดที่ต้องชำระ ฿${remaining.toLocaleString()} เข้าจริง ฿${received.toLocaleString()}`,
+        note:        `ยอดที่ต้องชำระ ฿${remaining.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} เข้าจริง ฿${received.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       });
     }
 

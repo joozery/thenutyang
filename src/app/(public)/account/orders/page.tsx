@@ -96,7 +96,7 @@ export default async function OrdersPage() {
                         <div className="flex items-center gap-3 text-sm text-slate-500">
                           <span className="flex items-center gap-1.5"><Package size={14} /> {order.quantity} เส้น</span>
                           <span>·</span>
-                          <span className="font-bold text-slate-700">฿{(order.tirePrice * order.quantity).toLocaleString()}</span>
+                          <span className="font-bold text-slate-700">฿{(order.tirePrice * order.quantity).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                         </div>
                       </div>
 

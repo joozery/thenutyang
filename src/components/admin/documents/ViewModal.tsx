@@ -139,7 +139,7 @@ export function ViewModal({
                   <div>
                     <p className="text-[11px] text-slate-400 leading-tight">มัดจำ</p>
                     <p className="text-sm font-bold text-slate-800 leading-tight">
-                      {bookingStatus.depositStatus === 'verified' ? `ยืนยันแล้ว ฿${bookingStatus.depositAmount.toLocaleString()}`
+                      {bookingStatus.depositStatus === 'verified' ? `ยืนยันแล้ว ฿${bookingStatus.depositAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                         : bookingStatus.depositStatus === 'submitted' ? 'รอตรวจสอบสลิป'
                         : bookingStatus.depositStatus === 'not_required' ? 'ไม่ต้องมัดจำ'
                         : 'ยังไม่ชำระ'}
@@ -151,7 +151,7 @@ export function ViewModal({
                   <div>
                     <p className="text-[11px] text-slate-400 leading-tight">ยอดคงเหลือ</p>
                     <p className="text-sm font-bold text-slate-800 leading-tight">
-                      {bookingStatus.balanceStatus === 'paid' ? `จ่ายครบแล้ว ฿${bookingStatus.totalAmount.toLocaleString()}` : `ยังไม่ชำระ ฿${bookingStatus.remainingAmount.toLocaleString()}`}
+                      {bookingStatus.balanceStatus === 'paid' ? `จ่ายครบแล้ว ฿${bookingStatus.totalAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : `ยังไม่ชำระ ฿${bookingStatus.remainingAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                     </p>
                   </div>
                 </div>
@@ -470,7 +470,7 @@ export function ViewModal({
                     href={`/admin/documents/new?from=${doc.id}&type=invoice&deposit=1`}
                     className="flex items-center gap-2 px-4 py-2 border border-emerald-200 text-emerald-700 bg-emerald-50 rounded-xl text-sm font-bold hover:bg-emerald-100 transition-colors"
                   >
-                    <Receipt size={16} className="text-emerald-600" /> ออกใบเสร็จมัดจำ ฿{doc.depositAmount.toLocaleString()}
+                    <Receipt size={16} className="text-emerald-600" /> ออกใบเสร็จมัดจำ ฿{doc.depositAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </Link>
                 )}
                 <Link

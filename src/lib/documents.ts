@@ -170,8 +170,24 @@ export async function getDocuments(options: DocumentListOptions = {}): Promise<D
       { customerPhone: regex },
       { customerCar: regex },
     ];
-    const numericSearch = Number(search.replace(/,/g, ''));
-    if (Number.isFinite(numericSearch)) searchOr.push({ grandTotal: numericSearch });
+    const numericText = search.replace(/[,฿\s]/g, '');
+    const numericSearch = Number(numericText);
+    if (Number.isFinite(numericSearch)) {
+      if (/^\d+$/.test(numericText)) {
+        // Match amount prefixes too: searching "580" should find 5800.
+        for (let extraDigits = 0; extraDigits <= 6; extraDigits += 1) {
+          const multiplier = 10 ** extraDigits;
+          searchOr.push({
+            grandTotal: {
+              $gte: numericSearch * multiplier,
+              $lt: (numericSearch + 1) * multiplier,
+            },
+          });
+        }
+      } else {
+        searchOr.push({ grandTotal: numericSearch });
+      }
+    }
     query.$or = searchOr;
   }
 

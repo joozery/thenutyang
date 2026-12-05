@@ -812,10 +812,10 @@ export function NewPurchasingClient({
             </div>
             <div className="p-5 space-y-3">
               {[
-                ['ราคารวมก่อนหักส่วนลด', `฿${calc.subtotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}`],
-                ['ส่วนลดรวม', `-${calc.totalDisc > 0 ? `฿${calc.totalDisc.toLocaleString('th-TH', { minimumFractionDigits: 2 })}` : '฿0.00'}`, 'emerald'],
-                ['ราคาหลังหักส่วนลด', `฿${calc.afterDisc.toLocaleString('th-TH', { minimumFractionDigits: 2 })}`],
-                ['ภาษีมูลค่าเพิ่ม (VAT 7%)', `฿${calc.vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}`],
+                ['ราคารวมก่อนหักส่วนลด', `฿${calc.subtotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`],
+                ['ส่วนลดรวม', `-${calc.totalDisc > 0 ? `฿${calc.totalDisc.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '฿0.00'}`, 'emerald'],
+                ['ราคาหลังหักส่วนลด', `฿${calc.afterDisc.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`],
+                ['ภาษีมูลค่าเพิ่ม (VAT 7%)', `฿${calc.vat.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`],
               ].map(([label, value, color]) => (
                 <div key={label} className="flex justify-between text-sm">
                   <span className="text-slate-500">{label}</span>
@@ -825,7 +825,7 @@ export function NewPurchasingClient({
               <div className="border-t border-slate-100 pt-3">
                 <div className="flex justify-between items-center">
                   <span className="font-bold text-slate-700">มูลค่ารวมสุทธิ</span>
-                  <span className="text-2xl font-black text-green-600 tabular-nums">฿{calc.grand.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                  <span className="text-2xl font-black text-green-600 tabular-nums">฿{calc.grand.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </div>
                 <p className="text-xs text-slate-400 text-right mt-1">รวมภาษีมูลค่าเพิ่มแล้ว</p>
               </div>
@@ -882,9 +882,9 @@ export function NewPurchasingClient({
               </div>
               <div className="text-right shrink-0">
                 <p className="text-sm font-bold text-amber-600">
-                  {p.costPrice ? `ต้นทุน ฿${p.costPrice.toLocaleString()}` : 'ยังไม่มีราคาต้นทุน'}
+                  {p.costPrice ? `ต้นทุน ฿${p.costPrice.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : 'ยังไม่มีราคาต้นทุน'}
                 </p>
-                <p className="text-[11px] text-slate-400">ราคาขาย ฿{p.priceCash.toLocaleString()}</p>
+                <p className="text-[11px] text-slate-400">ราคาขาย ฿{p.priceCash.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                 <p className={`text-[10px] font-semibold ${p.stock === 0 ? 'text-red-500' : 'text-slate-400'}`}>สต็อก {p.stock}</p>
               </div>
             </div>

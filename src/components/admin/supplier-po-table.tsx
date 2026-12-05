@@ -117,7 +117,7 @@ export function SupplierPOTable({ pos }: { pos: SupplierPORow[] }) {
                       ? <span className="text-[10px] text-slate-300">—</span>
                       : <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${pay.cls}`}>{pay.label}</span>}
                   </td>
-                  <td className="px-5 py-3 text-right font-bold text-slate-800 text-[13px]">฿{po.grandTotal.toLocaleString()}</td>
+                  <td className="px-5 py-3 text-right font-bold text-slate-800 text-[13px]">฿{po.grandTotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                 </tr>
               );
             })}
@@ -126,7 +126,7 @@ export function SupplierPOTable({ pos }: { pos: SupplierPORow[] }) {
       </div>
       {hasFilter && (
         <div className="px-5 py-2.5 border-t border-slate-50 text-xs text-slate-400">
-          พบ {filtered.length} จาก {pos.length} ใบ · รวม ฿{filtered.reduce((s, p) => s + p.grandTotal, 0).toLocaleString()}
+          พบ {filtered.length} จาก {pos.length} ใบ · รวม ฿{filtered.reduce((s, p) => s + p.grandTotal, 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </div>
       )}
     </>

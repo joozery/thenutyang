@@ -25,7 +25,7 @@ export function DepositPayment({ bookingRef, qrImage, depositAmount, initialStat
           <Clock className="w-5 h-5 text-amber-600" />
         </div>
         <div>
-          <p className="font-bold text-slate-800 text-sm">ชำระมัดจำ ฿{depositAmount.toLocaleString()}</p>
+          <p className="font-bold text-slate-800 text-sm">ชำระมัดจำ ฿{depositAmount.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
           <p className="text-xs text-slate-500 mt-0.5">สแกน QR Code แล้วอัปโหลดสลิปเพื่อยืนยันการจอง</p>
         </div>
       </div>

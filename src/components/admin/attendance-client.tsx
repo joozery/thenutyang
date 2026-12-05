@@ -33,7 +33,7 @@ function fmtHrs(hrs: number) {
 }
 function fmtBaht(n: number) {
   if (!n) return '—';
-  return `฿${n.toLocaleString()}`;
+  return `฿${n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function calcLateDeduct(lateMinutes: number, emp: EmployeeRow): number {
@@ -318,7 +318,7 @@ export function AttendanceClient({ date, records, hasShifts, employees, deviceSt
                           <p className="font-semibold text-slate-800">{rec.employeeName}</p>
                           {emp && (
                             <p className="text-xs text-slate-400">
-                              {emp.employeeType === 'parttime' ? `฿${emp.hourlyRate}/ชม.` : `฿${emp.baseSalary?.toLocaleString()}/เดือน`}
+                              {emp.employeeType === 'parttime' ? `฿${emp.hourlyRate}/ชม.` : `฿${emp.baseSalary?.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/เดือน`}
                             </p>
                           )}
                         </td>
@@ -355,7 +355,7 @@ export function AttendanceClient({ date, records, hasShifts, employees, deviceSt
                         {/* late deduction in baht */}
                         <td className="px-3 py-3 text-center">
                           {lateDeduct > 0
-                            ? <span className="text-xs font-bold text-red-600">-฿{lateDeduct.toLocaleString()}</span>
+                            ? <span className="text-xs font-bold text-red-600">-฿{lateDeduct.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                             : <span className="text-xs text-slate-300">—</span>}
                         </td>
                         {/* OT minutes */}
@@ -367,7 +367,7 @@ export function AttendanceClient({ date, records, hasShifts, employees, deviceSt
                         {/* OT pay in baht */}
                         <td className="px-3 py-3 text-center">
                           {otPay > 0
-                            ? <span className="text-xs font-bold text-green-600">+฿{otPay.toLocaleString()}</span>
+                            ? <span className="text-xs font-bold text-green-600">+฿{otPay.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                             : <span className="text-xs text-slate-300">—</span>}
                         </td>
                         <td className="px-3 py-3 text-center">
