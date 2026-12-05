@@ -4,12 +4,7 @@ import { revalidatePath } from 'next/cache';
 import connectDB from '@/lib/mongodb';
 import { TimeCorrection } from '@/models/TimeCorrection';
 import { Attendance } from '@/models/Attendance';
-import { calcLateMinutes, calcOTMinutes, minutesToBilledHours } from '@/lib/attendance-calc';
-
-function timeToMinutes(hhmm: string) {
-  const [h, m] = hhmm.split(':').map(Number);
-  return (h || 0) * 60 + (m || 0);
-}
+import { calcHoursWorked, calcLateMinutes, calcOTMinutes, minutesToBilledHours } from '@/lib/attendance-calc';
 
 export async function createTimeCorrectionRequest(data: {
   attendanceId: string;
@@ -57,7 +52,7 @@ export async function approveTimeCorrection(
     const checkOut = req.requestedCheckOut;
     const lateMin  = att.shiftStart ? calcLateMinutes(att.shiftStart, checkIn) : 0;
     const otMin    = att.shiftEnd   ? calcOTMinutes(att.shiftEnd, checkOut)   : 0;
-    const hours    = Math.max(0, timeToMinutes(checkOut) - timeToMinutes(checkIn)) / 60;
+    const hours    = calcHoursWorked(checkIn, checkOut, att.breakOut ?? '', att.breakIn ?? '');
     const status   = minutesToBilledHours(lateMin) > 0 ? 'late' : 'present';
 
     await Attendance.findByIdAndUpdate(req.attendanceId, {

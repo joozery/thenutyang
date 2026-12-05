@@ -6,7 +6,7 @@ import { Employee } from '@/models/Employee';
 import { Shift } from '@/models/Shift';
 import { TimeCorrection } from '@/models/TimeCorrection';
 import { ZkDevice } from '@/models/ZkDevice';
-import { calcLateMinutes, calcOTMinutes, minutesToBilledHours, timeToMinutes } from './attendance-calc';
+import { calcHoursWorked, calcLateMinutes, calcOTMinutes, minutesToBilledHours, timeToMinutes } from './attendance-calc';
 
 export interface Punch {
   pin: string;
@@ -66,6 +66,28 @@ function matchEmployee(pin: string, employees: EmpLite[]): EmpLite | undefined {
 const NON_WORK = ['absent', 'leave', 'holiday'];
 const MIN_CHECKOUT_GAP_MIN = 60;
 
+// ช่วงเวลาที่นับว่าเป็นสแกนพักเที่ยง (สแกนที่ไม่ใช่ครั้งแรกและตกในช่วงนี้ = ออกพัก/กลับจากพัก)
+// เปลี่ยนได้ด้วย env ZK_LUNCH_FROM / ZK_LUNCH_TO (HH:mm)
+const LUNCH_FROM = timeToMinutes(process.env.ZK_LUNCH_FROM || '11:00');
+const LUNCH_TO   = timeToMinutes(process.env.ZK_LUNCH_TO   || '14:30');
+
+// แยกสแกนของวันเป็น เข้า / ออกพัก / กลับจากพัก / ออก
+// - ครั้งแรก = เข้า · สแกนในช่วงพัก: ครั้งแรก = ออกพัก, ครั้งสุดท้าย = กลับจากพัก (ถ้ามี ≥ 2)
+// - ครั้งสุดท้ายนอกช่วงพัก (หลังเวลากลับจากพัก, ห่างจากเข้า ≥ 1 ชม.) = ออก
+export function splitPunches(times: string[]): { checkIn: string; breakOut: string; breakIn: string; checkOut: string } {
+  const sorted = [...new Set(times)].sort((a, b) => timeToMinutes(a) - timeToMinutes(b));
+  const checkIn = sorted[0] ?? '';
+  const rest = sorted.slice(1);
+  const inLunch = rest.filter(t => timeToMinutes(t) >= LUNCH_FROM && timeToMinutes(t) <= LUNCH_TO);
+  const breakOut = inLunch[0] ?? '';
+  const breakIn  = inLunch.length >= 2 ? inLunch[inLunch.length - 1] : '';
+  const m = timeToMinutes;
+  const afterLunch = m(breakIn || breakOut || checkIn);
+  const outside = rest.filter(t => !inLunch.includes(t) && m(t) > afterLunch && m(t) - m(checkIn) >= MIN_CHECKOUT_GAP_MIN);
+  const checkOut = outside[outside.length - 1] ?? '';
+  return { checkIn, breakOut, breakIn, checkOut };
+}
+
 // รับเฉพาะเวลาสแกนตั้งแต่วันที่เริ่มใช้งาน — กันข้อมูลเก่าในเครื่องไปแก้รายการลงเวลา/เงินเดือนย้อนหลัง
 // เปลี่ยนได้ด้วย env ZK_START_DATE=YYYY-MM-DD
 const ZK_START_DATE = process.env.ZK_START_DATE || '2026-12-04';
@@ -106,11 +128,7 @@ async function recomputeDay(emp: EmpLite, date: string) {
   const logs = await AttendanceLog.find({ employeeId: emp._id, date }).sort({ punchTime: 1 }).lean() as unknown as { time: string }[];
   if (logs.length === 0) return;
 
-  const times = logs.map(l => l.time).sort((a, b) => timeToMinutes(a) - timeToMinutes(b));
-  const checkIn  = times[0];
-  // สแกนซ้ำห่างจากเวลาเข้าไม่ถึง 1 ชม. (เช่นเผลอสแกน 2 ครั้งตอนเช้า) ไม่นับเป็นเวลาออก
-  const lastTime = times[times.length - 1];
-  const checkOut = timeToMinutes(lastTime) - timeToMinutes(checkIn) >= MIN_CHECKOUT_GAP_MIN ? lastTime : '';
+  const { checkIn, breakOut, breakIn, checkOut } = splitPunches(logs.map(l => l.time));
 
   const day = new Date(`${date}T00:00:00.000Z`);
   const shift = await Shift.findOne({ employeeId: emp._id, date: day }).lean() as { _id: unknown; shiftStart: string; shiftEnd: string } | null;
@@ -127,7 +145,7 @@ async function recomputeDay(emp: EmpLite, date: string) {
 
   const lateMinutes = calcLateMinutes(shiftStart, checkIn);
   const otMinutes   = checkOut ? calcOTMinutes(shiftEnd, checkOut) : 0;
-  const hoursWorked = checkOut ? Math.max(0, timeToMinutes(checkOut) - timeToMinutes(checkIn)) / 60 : 0;
+  const hoursWorked = calcHoursWorked(checkIn, checkOut, breakOut, breakIn);
   const autoStatus  = minutesToBilledHours(lateMinutes) > 0 ? 'late' : 'present';
 
   const keepStatus = existing && NON_WORK.includes(existing.status as string) && existing.status !== 'absent';
@@ -136,7 +154,7 @@ async function recomputeDay(emp: EmpLite, date: string) {
     { employeeId: emp._id, date: day },
     {
       $set: {
-        checkIn, checkOut, shiftStart, shiftEnd,
+        checkIn, checkOut, breakOut, breakIn, shiftStart, shiftEnd,
         lateMinutes, otMinutes, hoursWorked,
         ...(keepStatus ? {} : { status: autoStatus }),
       },

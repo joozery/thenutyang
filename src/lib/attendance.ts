@@ -17,6 +17,8 @@ export type AttendanceRow = {
   shiftEnd: string;
   checkIn: string;
   checkOut: string;
+  breakOut: string;
+  breakIn: string;
   status: AttendanceStatus;
   lateMinutes: number;
   otMinutes: number;
@@ -51,6 +53,8 @@ function normalize(d: any): AttendanceRow {
     shiftEnd:     d.shiftEnd ?? '',
     checkIn:      d.checkIn ?? '',
     checkOut:     d.checkOut ?? '',
+    breakOut:     d.breakOut ?? '',
+    breakIn:      d.breakIn ?? '',
     status:       d.status ?? 'pending',
     lateMinutes:  d.lateMinutes ?? 0,
     otMinutes:    d.otMinutes ?? 0,

@@ -60,6 +60,8 @@ function EditModal({ rec, onClose, onSaved }: {
 }) {
   const [checkIn,  setCheckIn]  = useState(rec.checkIn);
   const [checkOut, setCheckOut] = useState(rec.checkOut);
+  const [breakOut, setBreakOut] = useState(rec.breakOut);
+  const [breakIn,  setBreakIn]  = useState(rec.breakIn);
   const [status,   setStatus]   = useState<AttendanceStatus>(rec.status);
   const [note,     setNote]     = useState(rec.note);
   const [isPending, startTransition] = useTransition();
@@ -67,7 +69,7 @@ function EditModal({ rec, onClose, onSaved }: {
 
   const handleSave = () => {
     startTransition(async () => {
-      const res = await updateAttendance(rec.id, { checkIn, checkOut, status, note });
+      const res = await updateAttendance(rec.id, { checkIn, checkOut, breakOut, breakIn, status, note });
       if (res.ok) onSaved(); else setError(res.error ?? 'เกิดข้อผิดพลาด');
     });
   };
@@ -100,6 +102,18 @@ function EditModal({ rec, onClose, onSaved }: {
               {rec.shiftEnd && checkOut && checkOut > rec.shiftEnd && (
                 <p className="text-xs text-blue-600 mt-1">OT (เวร {rec.shiftEnd})</p>
               )}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 mb-1.5">ออกพักเที่ยง</label>
+              <input type="time" value={breakOut} onChange={e => setBreakOut(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-400" />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 mb-1.5">กลับจากพัก</label>
+              <input type="time" value={breakIn} onChange={e => setBreakIn(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-400" />
             </div>
           </div>
           <div>
@@ -297,6 +311,7 @@ export function AttendanceClient({ date, records, hasShifts, employees, deviceSt
                     <th className="text-left px-5 py-3">พนักงาน</th>
                     <th className="text-center px-3 py-3">เวร</th>
                     <th className="text-center px-3 py-3">เข้างาน</th>
+                    <th className="text-center px-3 py-3">พักเที่ยง</th>
                     <th className="text-center px-3 py-3">ออกงาน</th>
                     <th className="text-center px-3 py-3">ชม.ทำงาน</th>
                     <th className="text-center px-3 py-3">สาย</th>
@@ -334,6 +349,9 @@ export function AttendanceClient({ date, records, hasShifts, employees, deviceSt
                               <LogIn size={11} /> ลงเข้า
                             </button>
                           )}
+                        </td>
+                        <td className="px-3 py-3 text-center text-xs text-slate-500 font-mono">
+                          {rec.breakOut ? `${rec.breakOut}–${rec.breakIn || '?'}` : '—'}
                         </td>
                         <td className="px-3 py-3 text-center">
                           {rec.checkOut ? (

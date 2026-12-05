@@ -5,6 +5,14 @@ export function timeToMinutes(hhmm: string): number {
   return (h || 0) * 60 + (m || 0);
 }
 
+// ชั่วโมงทำงานจริง = (ออก − เข้า) − เวลาพักเที่ยง (หักเมื่อมีทั้งออกพักและกลับจากพัก)
+export function calcHoursWorked(checkIn: string, checkOut: string, breakOut = '', breakIn = ''): number {
+  if (!checkIn || !checkOut) return 0;
+  const total = timeToMinutes(checkOut) - timeToMinutes(checkIn);
+  const brk = breakOut && breakIn ? Math.max(0, timeToMinutes(breakIn) - timeToMinutes(breakOut)) : 0;
+  return Math.max(0, total - brk) / 60;
+}
+
 export function calcLateMinutes(shiftStart: string, checkIn: string): number {
   if (!shiftStart || !checkIn) return 0;
   return Math.max(0, timeToMinutes(checkIn) - timeToMinutes(shiftStart));

@@ -3,22 +3,12 @@
 import { revalidatePath } from 'next/cache';
 import connectDB from '@/lib/mongodb';
 import { Attendance } from '@/models/Attendance';
-import { calcLateMinutes, calcOTMinutes, minutesToBilledHours } from '@/lib/attendance-calc';
+import { calcHoursWorked, calcLateMinutes, calcOTMinutes, minutesToBilledHours } from '@/lib/attendance-calc';
 import { generateAttendanceFromShifts } from '@/lib/generate-attendance';
 import type { AttendanceStatus } from '@/models/Attendance';
 
 function dayUTC(s: string): Date {
   return new Date(`${s}T00:00:00.000Z`);
-}
-
-function timeToMinutes(hhmm: string): number {
-  const [h, m] = hhmm.split(':').map(Number);
-  return (h || 0) * 60 + (m || 0);
-}
-
-function calcHoursWorked(checkIn: string, checkOut: string): number {
-  if (!checkIn || !checkOut) return 0;
-  return Math.max(0, timeToMinutes(checkOut) - timeToMinutes(checkIn)) / 60;
 }
 
 // statuses ที่ไม่นับเข้างาน — ไม่ควรมี late/OT
@@ -42,7 +32,7 @@ export async function generateFromShifts(
 // ── แก้ไขข้อมูลลงเวลา (admin) ─────────────────────────────────────────────────
 export async function updateAttendance(
   id: string,
-  data: { checkIn?: string; checkOut?: string; status?: AttendanceStatus; note?: string },
+  data: { checkIn?: string; checkOut?: string; breakOut?: string; breakIn?: string; status?: AttendanceStatus; note?: string },
 ): Promise<{ ok: boolean; error?: string }> {
   try {
     await connectDB();
@@ -51,13 +41,15 @@ export async function updateAttendance(
 
     const checkIn  = data.checkIn  !== undefined ? data.checkIn  : (rec.checkIn  as string);
     const checkOut = data.checkOut !== undefined ? data.checkOut : (rec.checkOut as string);
+    const breakOut = data.breakOut !== undefined ? data.breakOut : ((rec.breakOut as string) ?? '');
+    const breakIn  = data.breakIn  !== undefined ? data.breakIn  : ((rec.breakIn as string) ?? '');
 
     // ถ้าเป็น absent/leave/holiday → ไม่นับสาย/OT
     const isNonWork = data.status !== undefined && NON_WORK_STATUSES.includes(data.status);
 
     const lateMin     = isNonWork ? 0 : (checkIn && rec.shiftStart)  ? calcLateMinutes(rec.shiftStart as string, checkIn) : (rec.lateMinutes as number);
     const otMin       = isNonWork ? 0 : (checkOut && rec.shiftEnd)   ? calcOTMinutes(rec.shiftEnd as string, checkOut)   : (rec.otMinutes as number);
-    const hoursWorked = isNonWork ? 0 : calcHoursWorked(checkIn, checkOut);
+    const hoursWorked = isNonWork ? 0 : calcHoursWorked(checkIn, checkOut, breakOut, breakIn);
 
     // status priority: explicit > auto-calculate
     const finalStatus: AttendanceStatus = data.status !== undefined
@@ -70,6 +62,8 @@ export async function updateAttendance(
       $set: {
         checkIn,
         checkOut,
+        breakOut,
+        breakIn,
         lateMinutes:  lateMin,
         otMinutes:    otMin,
         hoursWorked,

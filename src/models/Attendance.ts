@@ -12,6 +12,8 @@ const attendanceSchema = new Schema({
   shiftEnd:     { type: String, default: '' },
   checkIn:      { type: String, default: '' },
   checkOut:     { type: String, default: '' },
+  breakOut:     { type: String, default: '' },   // สแกนออกพักเที่ยง HH:mm
+  breakIn:      { type: String, default: '' },   // สแกนกลับจากพักเที่ยง HH:mm
   status:       { type: String, enum: ATTENDANCE_STATUSES, default: 'pending' },
   lateMinutes:  { type: Number, default: 0 },
   otMinutes:    { type: Number, default: 0 },
