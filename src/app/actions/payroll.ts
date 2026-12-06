@@ -36,10 +36,10 @@ export async function generatePayroll(period: string): Promise<Result> {
       const prev = existMap.get(id);
       if (prev?.status === 'paid') return null;
 
-      const att        = attMap[id]   ?? { daysPresent: 0, daysAbsent: 0, daysLeave: 0, otMinutes: 0, lateMinutes: 0, lateBilledHours: 0, otBilledHours: 0 };
+      const att        = attMap[id]   ?? { daysPresent: 0, daysAbsent: 0, daysLeave: 0, otMinutes: 0, lateMinutes: 0, breakLateMinutes: 0, lateBilledHours: 0, otBilledHours: 0 };
       const lv         = leaveMap[id] ?? { paidDays: 0, unpaidDays: 0, unpaidAmount: 0 };
       const baseSalary    = Number(emp.baseSalary ?? 0);
-      const lateDeductRate = Number(emp.lateDeductRate ?? 300);
+      const lateDeductRate = Number(emp.lateDeductRate ?? 200);
       const otRate         = Number(emp.otRate ?? 200);
       const bonus          = prev?.bonus       ?? 0;
       const otherDeduct    = prev?.otherDeduct ?? 0;
@@ -77,7 +77,7 @@ export async function generatePayroll(period: string): Promise<Result> {
               daysLeaveUnpaid: lv.unpaidDays,
               leaveDeductAmount: lv.unpaidAmount,
               otMinutes:       att.otMinutes,
-              lateMinutes:     att.lateMinutes,
+              lateMinutes:     att.lateMinutes + att.breakLateMinutes,
               bonus,
               otherDeduct,
               status:          'pending',
@@ -112,7 +112,7 @@ export async function updatePayslip(id: string, bonus: number, otherDeduct: numb
       Employee.findById(p.employeeId).lean() as Promise<{ hasSocialSecurity?: boolean; sssCustomAmount?: number; lateDeductRate?: number; otRate?: number } | null>,
     ]);
     const att            = attMap[String(p.employeeId)] ?? { lateBilledHours: 0, otBilledHours: 0 };
-    const lateDeductRate = Number(emp?.lateDeductRate ?? p.lateDeductRate ?? 300);
+    const lateDeductRate = Number(emp?.lateDeductRate ?? p.lateDeductRate ?? 200);
     const otRate         = Number(emp?.otRate ?? p.otRate ?? 200);
 
     const c = computePay({

@@ -18,6 +18,7 @@ type EmployeeInput = {
   hourlyRate?: number;
   shiftStart?: string;
   shiftEnd?: string;
+  workDays?: number[];
   lateDeductRate?: number;
   otRate?: number;
   hasSocialSecurity?: boolean;

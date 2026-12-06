@@ -2,7 +2,7 @@ import connectDB from './mongodb';
 import { Payslip } from '@/models/Payslip';
 
 export const PAYROLL = {
-  LATE_RATE:    300,   // default อัตราหักสาย (ถ้าไม่ได้ตั้งรายบุคคล)
+  LATE_RATE:    200,   // default อัตราหักสาย (ถ้าไม่ได้ตั้งรายบุคคล)
   OT_RATE:      200,   // default อัตรา OT
   WORK_DAYS:    30,
   SSS_RATE:     0.05,
@@ -100,7 +100,7 @@ function normalize(d: any): PayslipRow {
     daysLeaveUnpaid: d.daysLeaveUnpaid ?? 0,
     otMinutes:       d.otMinutes ?? 0,
     lateMinutes:     d.lateMinutes ?? 0,
-    lateDeductRate:  d.lateDeductRate ?? 300,
+    lateDeductRate:  d.lateDeductRate ?? 200,
     otRate:          d.otRate ?? 200,
     otPay:           d.otPay ?? 0,
     bonus:           d.bonus ?? 0,

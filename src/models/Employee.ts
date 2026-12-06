@@ -19,8 +19,9 @@ const employeeSchema = new Schema({
   // เวรงาน
   shiftStart:   { type: String, default: '09:00' }, // HH:mm
   shiftEnd:     { type: String, default: '18:00' }, // HH:mm
+  workDays:     { type: [Number], default: [] },
   // อัตราค่าปรับ / OT
-  lateDeductRate: { type: Number, default: 300 },   // บาท/ชั่วโมง
+  lateDeductRate: { type: Number, default: 200 },   // บาท/ชั่วโมง
   otRate:         { type: Number, default: 200 },   // บาท/ชั่วโมง (ประจำ) | ถ้า parttime จะใช้ hourlyRate × 1.5
   hasSocialSecurity: { type: Boolean, default: true }, // ประกันสังคม
   sssCustomAmount:   { type: Number, default: 0 },     // หักประกันสังคมแบบกำหนดเอง (บาท/เดือน) — 0 = คำนวณ 5% อัตโนมัติ

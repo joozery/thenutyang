@@ -36,9 +36,9 @@ function fmtBaht(n: number) {
   return `฿${n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-function calcLateDeduct(lateMinutes: number, emp: EmployeeRow): number {
-  const hours = minutesToBilledHours(lateMinutes);
-  return hours * (emp.lateDeductRate ?? 300);
+function calcLateDeduct(lateMinutes: number, breakLateMinutes: number, emp: EmployeeRow): number {
+  const hours = minutesToBilledHours(lateMinutes) + minutesToBilledHours(breakLateMinutes);
+  return hours * (emp.lateDeductRate ?? 200);
 }
 function calcOTPay(otMinutes: number, emp: EmployeeRow): number {
   const hours = minutesToBilledHours(otMinutes);
@@ -228,7 +228,7 @@ export function AttendanceClient({ date, records, hasShifts, employees, deviceSt
 
   const totalLateDeduct = localRecs.reduce((s, r) => {
     const emp = empMap.get(r.employeeId);
-    return s + (emp ? calcLateDeduct(r.lateMinutes, emp) : 0);
+    return s + (emp ? calcLateDeduct(r.lateMinutes, r.breakLateMinutes, emp) : 0);
   }, 0);
   const totalOTPay = localRecs.reduce((s, r) => {
     const emp = empMap.get(r.employeeId);
@@ -325,7 +325,7 @@ export function AttendanceClient({ date, records, hasShifts, employees, deviceSt
                 <tbody className="divide-y divide-slate-50">
                   {localRecs.map(rec => {
                     const emp = empMap.get(rec.employeeId);
-                    const lateDeduct = emp ? calcLateDeduct(rec.lateMinutes, emp) : 0;
+                    const lateDeduct = emp ? calcLateDeduct(rec.lateMinutes, rec.breakLateMinutes, emp) : 0;
                     const otPay      = emp ? calcOTPay(rec.otMinutes, emp)       : 0;
                     return (
                       <tr key={rec.id} className="hover:bg-slate-50 transition-colors">
@@ -366,8 +366,8 @@ export function AttendanceClient({ date, records, hasShifts, employees, deviceSt
                         <td className="px-3 py-3 text-center text-slate-700 font-semibold text-xs">{fmtHrs(rec.hoursWorked)}</td>
                         {/* late minutes */}
                         <td className="px-3 py-3 text-center">
-                          {rec.lateMinutes > 0
-                            ? <span className="text-xs font-semibold text-amber-600">{rec.lateMinutes}น. ({minutesToBilledHours(rec.lateMinutes)}ชม.)</span>
+                          {rec.lateMinutes + rec.breakLateMinutes > 0
+                            ? <span className="text-xs font-semibold text-amber-600">{rec.lateMinutes + rec.breakLateMinutes}น. ({minutesToBilledHours(rec.lateMinutes) + minutesToBilledHours(rec.breakLateMinutes)}ชม.)</span>
                             : <span className="text-xs text-slate-300">—</span>}
                         </td>
                         {/* late deduction in baht */}
@@ -415,7 +415,7 @@ export function AttendanceClient({ date, records, hasShifts, employees, deviceSt
               <p className="text-xs text-slate-400 mt-0.5">ชม.ทำงานรวม</p>
             </div>
             <div className="bg-white border border-slate-100 rounded-xl p-3 text-center">
-              <p className="text-lg font-black text-amber-600">{localRecs.reduce((s, r) => s + r.lateMinutes, 0)} น.</p>
+              <p className="text-lg font-black text-amber-600">{localRecs.reduce((s, r) => s + r.lateMinutes + r.breakLateMinutes, 0)} น.</p>
               <p className="text-xs text-slate-400 mt-0.5">สายรวม</p>
             </div>
             <div className="bg-red-50 border border-red-100 rounded-xl p-3 text-center">

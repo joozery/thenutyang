@@ -54,11 +54,15 @@ const EMPTY_FORM = {
   baseSalary: 15000,
   dailyRate: 0,
   hourlyRate: 0,
-  lateDeductRate:    300,
+  lateDeductRate:    200,
   otRate:            200,
   hasSocialSecurity: true,
   sssCustomAmount: 0,
   startDate: '',
+  shiftStart: '09:00',
+  shiftEnd: '18:00',
+  workDays: [1, 2, 3, 4, 5, 6] as number[],
+  holidayDays: [0] as number[],
   bankAccount: '',
   bankName: '',
   address: '',
@@ -126,10 +130,13 @@ export function StaffClient({ initialEmployees }: { initialEmployees: EmployeeRo
       role: translatedRole, employeeType: e.employeeType ?? 'fulltime',
       status: e.status, baseSalary: e.baseSalary,
       dailyRate: e.dailyRate ?? 0, hourlyRate: e.hourlyRate ?? 0,
-      lateDeductRate: e.lateDeductRate ?? 300, otRate: e.otRate ?? 200,
+      lateDeductRate: e.lateDeductRate ?? 200, otRate: e.otRate ?? 200,
       hasSocialSecurity: e.hasSocialSecurity !== false,
       sssCustomAmount: e.sssCustomAmount ?? 0,
       startDate: e.startDate ? e.startDate.slice(0, 10) : '',
+      shiftStart: e.shiftStart ?? '09:00', shiftEnd: e.shiftEnd ?? '18:00',
+      workDays: e.workDays ?? [],
+      holidayDays: [0, 1, 2, 3, 4, 5, 6].filter(d => !(e.workDays ?? []).includes(d)),
       bankAccount: e.bankAccount, bankName: e.bankName, address: e.address, note: e.note,
     });
     setIsCustomRole(!allUniqueRoles.includes(translatedRole));
@@ -399,6 +406,34 @@ export function StaffClient({ initialEmployees }: { initialEmployees: EmployeeRo
                       )}
                     </div>
                   </Field>
+                </div>
+              </div>
+
+              <div className="h-px bg-slate-100"></div>
+
+              <div>
+                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">ตารางเวลาประจำ</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <Field label="เวลาเข้างานประจำ">
+                    <input type="time" value={form.shiftStart} onChange={e => setForm(f => ({ ...f, shiftStart: e.target.value }))} className={inputCls} />
+                  </Field>
+                  <Field label="เวลาออกงานประจำ">
+                    <input type="time" value={form.shiftEnd} onChange={e => setForm(f => ({ ...f, shiftEnd: e.target.value }))} className={inputCls} />
+                  </Field>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-slate-500 mb-2">วันหยุดประจำ (วันที่เหลือจะเป็นวันทำงาน)</label>
+                    <div className="grid grid-cols-7 gap-1.5">
+                      {[[1, 'จ'], [2, 'อ'], [3, 'พ'], [4, 'พฤ'], [5, 'ศ'], [6, 'ส'], [0, 'อา']].map(([day, label]) => {
+                        const n = day as number;
+                        const selected = form.holidayDays.includes(n);
+                        return <button key={n} type="button" onClick={() => setForm(f => {
+                          const holidayDays = selected ? f.holidayDays.filter(d => d !== n) : [...f.holidayDays, n].sort((a, b) => a - b);
+                          return { ...f, holidayDays, workDays: [0, 1, 2, 3, 4, 5, 6].filter(d => !holidayDays.includes(d)) };
+                        })}
+                          className={`py-2 rounded-lg text-xs font-bold border transition-colors ${selected ? 'bg-red-500 text-white border-red-500' : 'bg-white text-slate-500 border-slate-200 hover:border-red-300'}`}>{label}</button>;
+                      })}
+                    </div>
+                  </div>
                 </div>
               </div>
 

@@ -18,6 +18,11 @@ export function calcLateMinutes(shiftStart: string, checkIn: string): number {
   return Math.max(0, timeToMinutes(checkIn) - timeToMinutes(shiftStart));
 }
 
+export function calcBreakLateMinutes(breakOut: string, breakIn: string, breakMinutes = 60): number {
+  if (!breakOut || !breakIn) return 0;
+  return Math.max(0, timeToMinutes(breakIn) - timeToMinutes(breakOut) - breakMinutes);
+}
+
 export function calcOTMinutes(shiftEnd: string, checkOut: string): number {
   if (!shiftEnd || !checkOut) return 0;
   return Math.max(0, timeToMinutes(checkOut) - timeToMinutes(shiftEnd));

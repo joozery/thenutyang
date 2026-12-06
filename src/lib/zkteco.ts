@@ -6,7 +6,7 @@ import { Employee } from '@/models/Employee';
 import { Shift } from '@/models/Shift';
 import { TimeCorrection } from '@/models/TimeCorrection';
 import { ZkDevice } from '@/models/ZkDevice';
-import { calcHoursWorked, calcLateMinutes, calcOTMinutes, minutesToBilledHours, timeToMinutes } from './attendance-calc';
+import { calcHoursWorked, calcLateMinutes, calcBreakLateMinutes, calcOTMinutes, minutesToBilledHours, timeToMinutes } from './attendance-calc';
 
 export interface Punch {
   pin: string;
@@ -144,9 +144,10 @@ async function recomputeDay(emp: EmpLite, date: string) {
   const shiftEnd   = (existing?.shiftEnd as string)   || shift?.shiftEnd   || emp.shiftEnd   || '';
 
   const lateMinutes = calcLateMinutes(shiftStart, checkIn);
+  const breakLateMinutes = calcBreakLateMinutes(breakOut, breakIn);
   const otMinutes   = checkOut ? calcOTMinutes(shiftEnd, checkOut) : 0;
   const hoursWorked = calcHoursWorked(checkIn, checkOut, breakOut, breakIn);
-  const autoStatus  = minutesToBilledHours(lateMinutes) > 0 ? 'late' : 'present';
+  const autoStatus  = minutesToBilledHours(lateMinutes) + minutesToBilledHours(breakLateMinutes) > 0 ? 'late' : 'present';
 
   const keepStatus = existing && NON_WORK.includes(existing.status as string) && existing.status !== 'absent';
 
@@ -155,7 +156,7 @@ async function recomputeDay(emp: EmpLite, date: string) {
     {
       $set: {
         checkIn, checkOut, breakOut, breakIn, shiftStart, shiftEnd,
-        lateMinutes, otMinutes, hoursWorked,
+        lateMinutes, breakLateMinutes, otMinutes, hoursWorked,
         ...(keepStatus ? {} : { status: autoStatus }),
       },
       $setOnInsert: {

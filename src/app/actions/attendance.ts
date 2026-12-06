@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import connectDB from '@/lib/mongodb';
 import { Attendance } from '@/models/Attendance';
-import { calcHoursWorked, calcLateMinutes, calcOTMinutes, minutesToBilledHours } from '@/lib/attendance-calc';
+import { calcHoursWorked, calcLateMinutes, calcBreakLateMinutes, calcOTMinutes, minutesToBilledHours } from '@/lib/attendance-calc';
 import { generateAttendanceFromShifts } from '@/lib/generate-attendance';
 import type { AttendanceStatus } from '@/models/Attendance';
 
@@ -48,6 +48,7 @@ export async function updateAttendance(
     const isNonWork = data.status !== undefined && NON_WORK_STATUSES.includes(data.status);
 
     const lateMin     = isNonWork ? 0 : (checkIn && rec.shiftStart)  ? calcLateMinutes(rec.shiftStart as string, checkIn) : (rec.lateMinutes as number);
+    const breakLateMin = isNonWork ? 0 : calcBreakLateMinutes(breakOut, breakIn);
     const otMin       = isNonWork ? 0 : (checkOut && rec.shiftEnd)   ? calcOTMinutes(rec.shiftEnd as string, checkOut)   : (rec.otMinutes as number);
     const hoursWorked = isNonWork ? 0 : calcHoursWorked(checkIn, checkOut, breakOut, breakIn);
 
@@ -65,6 +66,7 @@ export async function updateAttendance(
         breakOut,
         breakIn,
         lateMinutes:  lateMin,
+        breakLateMinutes: breakLateMin,
         otMinutes:    otMin,
         hoursWorked,
         status:       finalStatus,

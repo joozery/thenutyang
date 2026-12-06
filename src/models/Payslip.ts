@@ -18,7 +18,7 @@ const payslipSchema = new Schema({
   lateMinutes:  { type: Number, default: 0 },
 
   // อัตรารายบุคคลที่ใช้คิดในรอบนี้
-  lateDeductRate: { type: Number, default: 300 },
+  lateDeductRate: { type: Number, default: 200 },
   otRate:         { type: Number, default: 200 },
 
   // เงินเพิ่ม

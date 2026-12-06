@@ -16,6 +16,7 @@ export type EmployeeRow = {
   hourlyRate: number;
   shiftStart: string;
   shiftEnd: string;
+  workDays: number[];
   lateDeductRate:    number;
   otRate:            number;
   hasSocialSecurity: boolean;
@@ -37,7 +38,8 @@ function normalize(doc: Record<string, unknown>): EmployeeRow {
     hourlyRate:   Number(rest.hourlyRate ?? 0),
     shiftStart:   (rest.shiftStart as string) || '09:00',
     shiftEnd:     (rest.shiftEnd as string) || '18:00',
-    lateDeductRate:    Number(rest.lateDeductRate ?? 300),
+    workDays:     Array.isArray(rest.workDays) ? (rest.workDays as number[]) : [],
+    lateDeductRate:    Number(rest.lateDeductRate ?? 200),
     otRate:            Number(rest.otRate ?? 200),
     hasSocialSecurity: rest.hasSocialSecurity !== false, // default true
     sssCustomAmount:   Number(rest.sssCustomAmount ?? 0),
