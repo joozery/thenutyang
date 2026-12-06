@@ -49,7 +49,7 @@ export function ReportsClient({
     router.push(p.toString() ? `/admin/reports?${p}` : '/admin/reports?range=this_month');
   }
 
-  const maxBar = Math.max(...summary.monthly.map((m) => Math.max(m.income, m.expense)), 1);
+  const maxBar = Math.max(...summary.monthly.map((m) => Math.max(m.income, m.expense, Math.abs(m.net))), 1);
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
@@ -148,6 +148,7 @@ export function ReportsClient({
             <div className="flex items-center gap-4 text-xs text-slate-500">
               <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-emerald-500 inline-block" />รายรับ</span>
               <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-red-400 inline-block" />รายจ่าย</span>
+              <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-blue-500 inline-block" />กำไร/ขาดทุน</span>
             </div>
           </div>
           <div className="flex items-end gap-2 h-56 overflow-x-auto pb-2">
@@ -163,6 +164,11 @@ export function ReportsClient({
                     className="flex-1 bg-red-400 rounded-t-md hover:bg-red-500 transition-colors"
                     style={{ height: `${Math.max((m.expense / maxBar) * 180, m.expense > 0 ? 2 : 0)}px` }}
                     title={`รายจ่าย ฿${fmt(m.expense)}`}
+                  />
+                  <div
+                    className={`flex-1 rounded-t-md transition-colors ${m.net >= 0 ? 'bg-blue-500 hover:bg-blue-600' : 'bg-red-700 hover:bg-red-800'}`}
+                    style={{ height: `${Math.max((Math.abs(m.net) / maxBar) * 180, m.net !== 0 ? 2 : 0)}px` }}
+                    title={`${m.net >= 0 ? 'กำไร' : 'ขาดทุน'} ฿${fmt(Math.abs(m.net))}`}
                   />
                 </div>
                 <span className="text-[11px] text-slate-400 font-medium truncate w-full text-center">{m.label}</span>
