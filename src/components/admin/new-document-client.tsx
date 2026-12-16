@@ -389,7 +389,7 @@ export function NewDocumentClient({
 
   function selectPickerEntry(key: number, entry: PickerEntry) {
     setLines((prev) => prev.map((l) => l.key !== key ? l : entry.kind === 'product'
-      ? { ...l, productId: entry.data.id, description: `${entry.data.brand} ${entry.data.model} ${entry.data.size}`, unitPrice: entry.data.priceCash, lineCostPrice: entry.data.costPrice ?? 0 }
+      ? { ...l, productId: entry.data.id, description: `${entry.data.size} ${entry.data.brand} ${entry.data.model}`, unitPrice: entry.data.priceCash, lineCostPrice: entry.data.costPrice ?? 0 }
       : { ...l, productId: undefined, description: entry.data.name, unitPrice: entry.data.price, lineCostPrice: entry.data.price * 0.5 }
     ));
     setProductPickerLineKey(null);

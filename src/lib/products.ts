@@ -219,8 +219,15 @@ export async function getProductAdminPage(options: ProductAdminListOptions = {})
   const query: Record<string, unknown> = { $and: [typeQuery] };
 
   if (options.search?.trim()) {
-    const rx = new RegExp(options.search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-    (query.$and as Record<string, unknown>[]).push({ $or: [{ brand: rx }, { model: rx }, { size: rx }] });
+    const searchText = options.search.trim();
+    const rx = new RegExp(searchText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    // ขนาดยางอาจถูกพิมพ์ต่างรูปแบบกัน เช่น 235/15R18, 235/15/18,
+    // 235-15-18 หรือ 235 15 18 ให้ถือว่าเป็นขนาดเดียวกันตอนค้นหา
+    const bareSize = searchText.replace(/[/\-\sRr]/g, '');
+    const sizeRx = bareSize
+      ? new RegExp(bareSize.split('').map(escapeRx).join('[/\\-Rr ]*'), 'i')
+      : rx;
+    (query.$and as Record<string, unknown>[]).push({ $or: [{ brand: rx }, { model: rx }, { size: sizeRx }] });
   }
   if (options.size) query.size = options.size;
   if (options.brand) query.brand = options.brand;
